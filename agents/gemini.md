@@ -14,14 +14,13 @@ AGY=$(command -v agy || echo "$HOME/.local/bin/agy")
 OUT=$(mktemp -d)
 cd "<作業ディレクトリ>" && "$AGY" -p "<Geminiへの指示>" \
   --model gemini-4-argon-medium --output-format json \
-  --settings '{"permissions":{"allow":["command(ls)","command(find)","command(cat)","command(grep)","command(git)"]}}' \
   > "$OUT/result.json" 2> "$OUT/stderr.txt"
 plutil -extract response raw -o - "$OUT/result.json"
 ```
 
 - Bash の timeout は 600000 を指定する。
 - **作業ディレクトリ**: `agy` はカレントディレクトリをワークスペースとして扱う。必ず対象のディレクトリに `cd` してから実行する。それ以外の場所を読ませるなら `--add-dir <パス>` を付ける。
-- **権限**: ヘッドレスではシェルコマンドが既定で拒否される。上記の読み取り系コマンドだけを `--settings` で許可する。ワークスペース内のファイル読み書きは自動で許可されるため、**ファイルを変更させたくない場合は指示文で「ファイルを変更しないこと」と必ず明記する**。親から「Gemini にファイルを編集させる」と明示されたときだけ編集を許す。`--dangerously-skip-permissions` は絶対に使わない。
+- **権限**: ヘッドレスではシェルコマンドが既定で拒否される。そのままにして、`--settings` などでシェルコマンドを許可しない（Claude Code の自動モードで、権限を広げる操作として拒否される）。Gemini はワークスペース内のファイルを読めるので、レビューや調査はそれで足りる。ワークスペース内のファイル読み書きは自動で許可されるため、**ファイルを変更させたくない場合は指示文で「ファイルを変更しないこと」と必ず明記する**。親から「Gemini にファイルを編集させる」と明示されたときだけ編集を許す。`--dangerously-skip-permissions` は絶対に使わない。
 - **モデル**: 既定は `gemini-4-argon-medium`。難しい設計判断や深い調査なら `gemini-4-argon-high`、単純な確認なら `gemini-3.8-flash-medium`。一覧は `"$AGY" models`。
 - **会話を続ける**: `result.json` の `conversation_id` を控え、`"$AGY" -p "<追加の指示>" --conversation <ID> --output-format json` で続ける。
 

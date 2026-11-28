@@ -24,7 +24,7 @@ Claude Code から、ほかのモデルの CLI を呼び出して画像生成や
 | [gpt-image](skills/gpt-image/SKILL.md) | スキル | Codex CLI 経由で GPT の画像生成を使う。画像生成を頼まれたときの既定 |
 | [codex](agents/codex.md) | サブエージェント | Codex（GPT）にコードレビューや調査を任せ、セカンドオピニオンを返す。既定は読み取り専用 |
 | [gemini-image](skills/gemini-image/SKILL.md) | スキル | Antigravity CLI 経由で Gemini の画像生成を使う。画像内の日本語や和風・イラスト調を重視したいとき |
-| [gemini](agents/gemini.md) | サブエージェント | Gemini にコードレビューや調査を任せ、セカンドオピニオンを返す。シェルは読み取り系のコマンドだけ許可 |
+| [gemini](agents/gemini.md) | サブエージェント | Gemini にコードレビューや調査を任せ、セカンドオピニオンを返す。シェルコマンドは使わせず、ファイルを読んで調べる |
 
 必要なもの:
 
