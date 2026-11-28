@@ -1,6 +1,12 @@
-# Skills
+# Claude Skills
 
-AI にUIを作らせるときの、デザインのためのスキル集です。
+Claude で使うスキルとサブエージェントをまとめたリポジトリです。
+
+## 中身
+
+### UIデザイン（プラグイン: `ui-design-skills`）
+
+AI にUIを作らせるときの、デザインのためのスキルです。
 
 | スキル | 役割 | 使う範囲 |
 |---|---|---|
@@ -9,26 +15,69 @@ AI にUIを作らせるときの、デザインのためのスキル集です。
 
 見た目（書体・色・形・動きの値）はプロジェクトごとのデザインシステムで決め、`ui-subtraction` はその範囲の中で情報の絞り方だけを決めます。
 
+### Codex・Gemini を使う（プラグイン: `codex-tools` / `gemini-tools`）
+
+Claude Code から、ほかのモデルの CLI を呼び出して画像生成や作業の委譲をします。どちらもアカウントのログインで動くので、API キーは要りません。
+
+| 名前 | 種類 | 役割 | プラグイン |
+|---|---|---|---|
+| [gpt-image](skills/gpt-image/SKILL.md) | スキル | Codex CLI 経由で GPT の画像生成を使う。画像生成を頼まれたときの既定 | `codex-tools` |
+| [codex](agents/codex.md) | サブエージェント | Codex（GPT）にコードレビューや調査を任せ、セカンドオピニオンを返す。既定は読み取り専用 | `codex-tools` |
+| [gemini-image](skills/gemini-image/SKILL.md) | スキル | Antigravity CLI 経由で Gemini の画像生成を使う。画像内の日本語や和風・イラスト調を重視したいとき | `gemini-tools` |
+| [gemini](agents/gemini.md) | サブエージェント | Gemini にコードレビューや調査を任せ、セカンドオピニオンを返す。シェルは読み取り系のコマンドだけ許可 | `gemini-tools` |
+
+必要なもの:
+
+- スキルを使う端末: **Mac の Claude Code**（スクリプトが zsh・`sips`・`plutil` とローカルの CLI を使います）。スキル自体はアカウントに入れておけばほかの端末にも同期されますが、claude.ai のアプリ（Web・スマホ）ではローカルの CLI を動かせないので、画像生成は使えません。
+- `gpt-image` / `codex`: Codex CLI。PATH に `codex` が無ければ ChatGPT.app 同梱版を使います。初回はターミナルで `codex login`。
+- `gemini-image` / `gemini`: Antigravity CLI（`agy`）。`curl -fsSL https://antigravity.google/cli/install.sh | bash` で入れ、初回は `agy` を対話モードで起動して Google アカウントでサインイン。
+
+CLI のインストールとログインは、使う Mac ごとに必要です。
+
 ## 入れ方
 
-### Claude（claude.ai・デスクトップ・スマホのアプリ）
-1. `skills/` の中のスキルのフォルダを、フォルダごと ZIP にする（例: `ui-subtraction.zip` の中に `ui-subtraction/SKILL.md`）。
+### スキル: Claude のアカウント設定から入れる（端末をまたいで使う）
+
+1. スキルのフォルダを、フォルダごと ZIP にする。
+
+   ```
+   cd skills
+   for s in */; do zip -qr "../${s%/}.zip" "$s" -x '*.DS_Store'; done
+   ```
+
+   `ui-subtraction.zip` の中に `ui-subtraction/SKILL.md` が入る形になります。
 2. Claude の設定のスキルの画面から、ZIP をアップロードする。
 
-同じアカウントでサインインした Claude Code にも同期されます。
+同じアカウントでサインインした Claude（claude.ai・デスクトップ・スマホ）と Claude Code に同期されます。
 
-### Claude Code
-```
-/plugin marketplace add SYM380/UIDesignSkillsStudy
-/plugin install ui-design-skills@ui-design-skills-study
-```
-または、スキルのフォルダを `~/.claude/skills/`（自分のすべてのプロジェクト）か、プロジェクトの `.claude/skills/` にコピーします。
+### サブエージェント: 端末ごとにコピーする
 
-### ほかのエージェント（Codex、Cursor など）
+サブエージェントはアカウント設定からは入れられないので、使う Mac ごとに `agents/` の中のファイルを `~/.claude/agents/` にコピーします。
+
 ```
-npx skills add SYM380/UIDesignSkillsStudy
+cp agents/*.md ~/.claude/agents/
 ```
+
+### そのほかの入れ方
+
+- Claude Code のプラグインとして入れる（スキルとサブエージェントをまとめて入れられます。アカウント設定で入れたスキルと重ならないよう、どちらか一方にしてください）:
+
+  ```
+  /plugin marketplace add SYM380/ClaudeSkills
+  /plugin install ui-design-skills@claude-skills
+  /plugin install codex-tools@claude-skills
+  /plugin install gemini-tools@claude-skills
+  ```
+
+- ほかのエージェント（Codex、Cursor など）にスキルを入れる:
+
+  ```
+  npx skills add SYM380/ClaudeSkills
+  ```
 
 ## 更新するとき
 
-このリポジトリを正本にします。スキルを直したら、ここにコミットしてから、各環境に入れ直してください（Claude の設定のスキルは、ZIP をアップロードし直します）。
+このリポジトリを正本にします。スキルやサブエージェントを直したら、ここにコミットしてから入れ直してください。
+
+- スキル: ZIP を作り直して、Claude の設定からアップロードし直す
+- サブエージェント: 各 Mac で `~/.claude/agents/` にコピーし直す

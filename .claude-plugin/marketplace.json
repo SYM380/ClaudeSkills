@@ -1,8 +1,8 @@
 {
-  "name": "ui-design-skills-study",
+  "name": "claude-skills",
   "owner": { "name": "SYM380" },
   "metadata": {
-    "description": "UIを引き算で作るための考え方と、参考サイトからデザインシステムを作る手順のスキル集"
+    "description": "UIデザインのスキルと、Codex・Gemini を Claude から使うためのスキルとサブエージェント"
   },
   "plugins": [
     {
@@ -13,6 +13,30 @@
       "skills": [
         "./skills/ui-subtraction",
         "./skills/design-system-from-site"
+      ]
+    },
+    {
+      "name": "codex-tools",
+      "description": "Codex CLI 経由で GPT を使う。gpt-image（画像生成）スキルと codex（作業の委譲）サブエージェント",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/gpt-image"
+      ],
+      "agents": [
+        "./agents/codex.md"
+      ]
+    },
+    {
+      "name": "gemini-tools",
+      "description": "Antigravity CLI 経由で Gemini を使う。gemini-image（画像生成）スキルと gemini（作業の委譲）サブエージェント",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/gemini-image"
+      ],
+      "agents": [
+        "./agents/gemini.md"
       ]
     }
   ]
