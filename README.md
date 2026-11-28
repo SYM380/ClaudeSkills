@@ -1,4 +1,4 @@
-# UIDesignSkillsStudy
+# Skills
 
 AI にUIを作らせるときの、デザインのためのスキル集です。
 
