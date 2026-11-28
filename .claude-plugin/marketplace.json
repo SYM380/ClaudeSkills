@@ -45,7 +45,7 @@
     },
     {
       "name": "codex-agent",
-      "description": "Codex（GPT）にコードレビューや調査を任せるサブエージェント（Mac の Claude Code 用）",
+      "description": "Codex（GPT）にコードレビューや調査を任せるサブエージェント（Mac・Windows の Claude Code 用）",
       "source": "./agents",
       "strict": false,
       "agents": [
@@ -54,7 +54,7 @@
     },
     {
       "name": "gemini-agent",
-      "description": "Gemini にコードレビューや調査を任せるサブエージェント（Mac の Claude Code 用）",
+      "description": "Gemini にコードレビューや調査を任せるサブエージェント（Mac・Windows の Claude Code 用）",
       "source": "./agents",
       "strict": false,
       "agents": [

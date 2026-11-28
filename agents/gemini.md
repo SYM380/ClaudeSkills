@@ -9,16 +9,27 @@ model: sonnet
 
 ## 実行方法
 
+Mac・Windows とも Bash ツールで実行する（Windows の Bash ツールは Git Bash）。
+
 ```bash
-AGY=$(command -v agy || echo "$HOME/.local/bin/agy")
+AGY=$(command -v agy || true)
+for c in "$HOME/.local/bin/agy" "$LOCALAPPDATA/agy/bin/agy.exe"; do
+  [ -z "$AGY" ] && [ -x "$c" ] && AGY="$c"
+done
+[ -n "$AGY" ] || { echo "agy（Antigravity CLI）が見つかりません"; exit 127; }
 OUT=$(mktemp -d)
 cd "<作業ディレクトリ>" && "$AGY" -p "<Geminiへの指示>" \
   --model gemini-4-argon-medium --output-format json \
   > "$OUT/result.json" 2> "$OUT/stderr.txt"
-plutil -extract response raw -o - "$OUT/result.json"
+if command -v plutil >/dev/null 2>&1; then
+  plutil -extract response raw -o - "$OUT/result.json"
+else
+  cygpath -w "$OUT/result.json"  # Windows: 表示されたパスを Read ツールで開き、response を読む
+fi
 ```
 
 - Bash の timeout は 600000 を指定する。
+- **Windows**: `plutil` が無いので、スクリプトは `result.json` の Windows 形式のパスを表示する。それを Read ツールで開いて `response`（と `conversation_id`、`denied_actions`）を読む。失敗時の `stderr.txt` も同じフォルダにある。
 - **作業ディレクトリ**: `agy` はカレントディレクトリをワークスペースとして扱う。必ず対象のディレクトリに `cd` してから実行する。それ以外の場所を読ませるなら `--add-dir <パス>` を付ける。
 - **権限**: ヘッドレスではシェルコマンドが既定で拒否される。そのままにして、`--settings` などでシェルコマンドを許可しない（Claude Code の自動モードで、権限を広げる操作として拒否される）。Gemini はワークスペース内のファイルを読めるので、レビューや調査はそれで足りる。ワークスペース内のファイル読み書きは自動で許可されるため、**ファイルを変更させたくない場合は指示文で「ファイルを変更しないこと」と必ず明記する**。親から「Gemini にファイルを編集させる」と明示されたときだけ編集を許す。`--dangerously-skip-permissions` は絶対に使わない。
 - **モデル**: 既定は `gemini-4-argon-medium`。難しい設計判断や深い調査なら `gemini-4-argon-high`、単純な確認なら `gemini-3.8-flash-medium`。一覧は `"$AGY" models`。
@@ -35,5 +46,5 @@ Gemini は親の会話を知らない。指示は単独で完結させる:
 
 - Gemini の回答を、意味を変えずに要約して返す。重要な指摘は省略しない。Gemini の意見であることを明示する（例:「Gemini の見解:」）。
 - `result.json` に `denied_actions` があれば、何が拒否されたかを報告する（回答が不完全な可能性がある）。
-- 失敗したときは `$OUT/stderr.txt` と `result.json` を読み、原因（未ログイン、タイムアウト、権限拒否など）を報告する。`authentication required` なら、ユーザーにターミナルで `agy` を対話モードで起動してサインインしてもらう必要があると伝える。
+- 失敗したときは `$OUT/stderr.txt` と `result.json` を読み、原因（未ログイン、タイムアウト、権限拒否など）を報告する。`authentication required` なら、ユーザーにターミナルで `agy` を対話モードで起動してサインインしてもらう必要があると伝える。`agy（Antigravity CLI）が見つかりません` なら、インストールが必要だと伝える（Mac は `curl -fsSL https://antigravity.google/cli/install.sh | bash`、Windows は PowerShell で `irm https://antigravity.google/cli/install.ps1 | iex`。ユーザー自身に実行してもらう）。
 - Gemini の回答に自分の推測を混ぜない。補足したい場合は「補足（Claude）:」として分ける。

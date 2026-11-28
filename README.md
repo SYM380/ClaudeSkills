@@ -28,7 +28,7 @@ Claude Code から、ほかのモデルの CLI を呼び出して画像生成や
 
 必要なもの:
 
-- スキルを使う端末: **Mac または Windows の Claude Code**。画像生成スキルは、Mac では `generate.sh`（zsh・`sips`・`plutil`）、Windows では `generate.ps1`（Windows PowerShell 5.1 以上）を使います。サブエージェント（`codex` / `gemini`）は今のところ Mac 用です。スキル自体はアカウントに入れておけばほかの端末にも同期されますが、claude.ai のアプリ（Web・スマホ）ではローカルの CLI を動かせないので、画像生成は使えません。
+- スキルを使う端末: **Mac または Windows の Claude Code**。画像生成スキルは、Mac では `generate.sh`（zsh・`sips`・`plutil`）、Windows では `generate.ps1`（Windows PowerShell 5.1 以上）を使います。サブエージェント（`codex` / `gemini`）は Mac・Windows とも Bash ツール（Windows では Git Bash）で CLI を動かします。スキル自体はアカウントに入れておけばほかの端末にも同期されますが、claude.ai のアプリ（Web・スマホ）ではローカルの CLI を動かせないので、画像生成は使えません。
 - `gpt-image` / `codex`: Codex CLI。PATH に `codex` が無ければ、Mac は ChatGPT.app 同梱版、Windows は Codex アプリ同梱版（`~/.codex` の中）を使います。初回はターミナルで `codex login`（Windows は Codex アプリでログインしてもよい）。
 - `gemini-image` / `gemini`: Antigravity CLI（`agy`）。Mac は `curl -fsSL https://antigravity.google/cli/install.sh | bash`、Windows は PowerShell で `irm https://antigravity.google/cli/install.ps1 | iex` で入れ、初回は `agy` を対話モードで起動して Google アカウントでサインイン。
 
@@ -52,10 +52,17 @@ CLI のインストールとログインは、使う端末ごとに必要です�
 
 ### サブエージェント: 端末ごとにコピーする
 
-サブエージェントはアカウント設定からは入れられないので、使う Mac ごとに `agents/` の中のファイルを `~/.claude/agents/` にコピーします。
+サブエージェントはアカウント設定からは入れられないので、使う端末ごとに `agents/` の中のファイルを `~/.claude/agents/` にコピーします。
 
 ```
+# Mac
 cp agents/*.md ~/.claude/agents/
+```
+
+```powershell
+# Windows
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.claude\agents" | Out-Null
+Copy-Item agents\*.md "$env:USERPROFILE\.claude\agents\"
 ```
 
 ### そのほかの入れ方
@@ -83,4 +90,4 @@ cp agents/*.md ~/.claude/agents/
 このリポジトリを正本にします。スキルやサブエージェントを直したら、ここにコミットしてから入れ直してください。
 
 - スキル: ZIP を作り直して、Claude の設定からアップロードし直す
-- サブエージェント: 各 Mac で `~/.claude/agents/` にコピーし直す
+- サブエージェント: 各端末で `~/.claude/agents/` にコピーし直す
