@@ -4,7 +4,7 @@ Claude で使うスキルとサブエージェントをまとめたリポジト�
 
 ## 中身
 
-### UIデザイン（プラグイン: `ui-design-skills`）
+### UIデザイン
 
 AI にUIを作らせるときの、デザインのためのスキルです。
 
@@ -15,16 +15,16 @@ AI にUIを作らせるときの、デザインのためのスキルです。
 
 見た目（書体・色・形・動きの値）はプロジェクトごとのデザインシステムで決め、`ui-subtraction` はその範囲の中で情報の絞り方だけを決めます。
 
-### Codex・Gemini を使う（プラグイン: `codex-tools` / `gemini-tools`）
+### Codex・Gemini を使う
 
 Claude Code から、ほかのモデルの CLI を呼び出して画像生成や作業の委譲をします。どちらもアカウントのログインで動くので、API キーは要りません。
 
-| 名前 | 種類 | 役割 | プラグイン |
-|---|---|---|---|
-| [gpt-image](skills/gpt-image/SKILL.md) | スキル | Codex CLI 経由で GPT の画像生成を使う。画像生成を頼まれたときの既定 | `codex-tools` |
-| [codex](agents/codex.md) | サブエージェント | Codex（GPT）にコードレビューや調査を任せ、セカンドオピニオンを返す。既定は読み取り専用 | `codex-tools` |
-| [gemini-image](skills/gemini-image/SKILL.md) | スキル | Antigravity CLI 経由で Gemini の画像生成を使う。画像内の日本語や和風・イラスト調を重視したいとき | `gemini-tools` |
-| [gemini](agents/gemini.md) | サブエージェント | Gemini にコードレビューや調査を任せ、セカンドオピニオンを返す。シェルは読み取り系のコマンドだけ許可 | `gemini-tools` |
+| 名前 | 種類 | 役割 |
+|---|---|---|
+| [gpt-image](skills/gpt-image/SKILL.md) | スキル | Codex CLI 経由で GPT の画像生成を使う。画像生成を頼まれたときの既定 |
+| [codex](agents/codex.md) | サブエージェント | Codex（GPT）にコードレビューや調査を任せ、セカンドオピニオンを返す。既定は読み取り専用 |
+| [gemini-image](skills/gemini-image/SKILL.md) | スキル | Antigravity CLI 経由で Gemini の画像生成を使う。画像内の日本語や和風・イラスト調を重視したいとき |
+| [gemini](agents/gemini.md) | サブエージェント | Gemini にコードレビューや調査を任せ、セカンドオピニオンを返す。シェルは読み取り系のコマンドだけ許可 |
 
 必要なもの:
 
@@ -60,13 +60,16 @@ cp agents/*.md ~/.claude/agents/
 
 ### そのほかの入れ方
 
-- Claude Code のプラグインとして入れる（スキルとサブエージェントをまとめて入れられます。アカウント設定で入れたスキルと重ならないよう、どちらか一方にしてください）:
+- Claude Code のプラグインとして入れる（スキルやサブエージェントが1つずつプラグインになっているので、必要なものだけ入れられます。入れるのは端末ごとです。アカウント設定で入れたスキルと重ならないよう、どちらか一方にしてください）:
 
   ```
   /plugin marketplace add SYM380/ClaudeSkills
-  /plugin install ui-design-skills@claude-skills
-  /plugin install codex-tools@claude-skills
-  /plugin install gemini-tools@claude-skills
+  /plugin install ui-subtraction@claude-skills
+  /plugin install design-system-from-site@claude-skills
+  /plugin install gpt-image@claude-skills
+  /plugin install gemini-image@claude-skills
+  /plugin install codex-agent@claude-skills
+  /plugin install gemini-agent@claude-skills
   ```
 
 - ほかのエージェント（Codex、Cursor など）にスキルを入れる:

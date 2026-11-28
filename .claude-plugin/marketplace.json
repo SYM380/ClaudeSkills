@@ -6,38 +6,46 @@
   },
   "plugins": [
     {
-      "name": "ui-design-skills",
-      "description": "ui-subtraction（引き算のUI）と design-system-from-site（サイトからデザインシステムを作る）",
+      "name": "ui-subtraction",
+      "description": "引き算のUI。補足や装飾を足す前に、削れないか・後回しにできないか・形や操作への反応で伝えられないかを順に検討する",
       "source": "./",
       "strict": false,
-      "skills": [
-        "./skills/ui-subtraction",
-        "./skills/design-system-from-site"
-      ]
+      "skills": ["./skills/ui-subtraction"]
     },
     {
-      "name": "codex-tools",
-      "description": "Codex CLI 経由で GPT を使う。gpt-image（画像生成）スキルと codex（作業の委譲）サブエージェント",
+      "name": "design-system-from-site",
+      "description": "参考サイトやコードから見た目と動きの決まりを取り出し、プロジェクト用のデザインシステムを作る",
       "source": "./",
       "strict": false,
-      "skills": [
-        "./skills/gpt-image"
-      ],
-      "agents": [
-        "./agents/codex.md"
-      ]
+      "skills": ["./skills/design-system-from-site"]
     },
     {
-      "name": "gemini-tools",
-      "description": "Antigravity CLI 経由で Gemini を使う。gemini-image（画像生成）スキルと gemini（作業の委譲）サブエージェント",
+      "name": "gpt-image",
+      "description": "Codex CLI 経由で GPT の画像生成を使うスキル（Mac の Claude Code 用）",
       "source": "./",
       "strict": false,
-      "skills": [
-        "./skills/gemini-image"
-      ],
-      "agents": [
-        "./agents/gemini.md"
-      ]
+      "skills": ["./skills/gpt-image"]
+    },
+    {
+      "name": "gemini-image",
+      "description": "Antigravity CLI 経由で Gemini の画像生成を使うスキル（Mac の Claude Code 用）",
+      "source": "./",
+      "strict": false,
+      "skills": ["./skills/gemini-image"]
+    },
+    {
+      "name": "codex-agent",
+      "description": "Codex（GPT）にコードレビューや調査を任せるサブエージェント（Mac の Claude Code 用）",
+      "source": "./",
+      "strict": false,
+      "agents": ["./agents/codex.md"]
+    },
+    {
+      "name": "gemini-agent",
+      "description": "Gemini にコードレビューや調査を任せるサブエージェント（Mac の Claude Code 用）",
+      "source": "./",
+      "strict": false,
+      "agents": ["./agents/gemini.md"]
     }
   ]
 }
