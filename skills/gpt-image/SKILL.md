@@ -13,15 +13,25 @@ Codex CLI の組み込み `image_gen` ツールで画像を生成する。ChatGP
 
 1. ユーザーの依頼から次を決める。足りなければ妥当な既定値で進める（質問で止めない）。
    - **プロンプト**: 被写体・構図・画風・色・光・雰囲気を具体的に書く。日本語でよい。画像内に文字を入れたい場合は文字列を「」で明示する。
-   - **比率**: `landscape`（既定）/ `portrait` / `square`。実際の解像度は生成ツール任せで、指定値より大きく出ることがある（例: 正方形で 1254x1254）。ユーザーが厳密なサイズを求めたときだけ、保存後に `sips -z <高さ> <幅>` でリサイズする。
+   - **比率**: `landscape`（既定）/ `portrait` / `square`。実際の解像度は生成ツール任せで、指定値より大きく出ることがある（例: 正方形で 1254x1254）。ユーザーが厳密なサイズを求めたときだけ、保存後にリサイズする（Mac は `sips -z <高さ> <幅>`、Windows は PowerShell の `System.Drawing`）。
    - **出力パス**: 指定がなければ現在の作業ディレクトリの `out/<内容を表す英語スラッグ>.png`。既存ファイルを上書きしないよう、同名があれば `-2` などを付ける。
    - **参照画像**: 既存画像の編集やスタイル参照なら、そのパスを渡す。
 
-2. このスキルのフォルダ（この SKILL.md がある場所）にある `scripts/generate.sh` を実行する（Bash、timeout は 600000 を指定）。フォルダの場所は入れ方によって違うので、決め打ちせずに確認する。分からなければ `find ~/.claude -path '*/gpt-image/scripts/generate.sh'` などで探す。複数枚なら `run_in_background` で並列に走らせてよい。
+2. このスキルのフォルダ（この SKILL.md がある場所）にあるスクリプトを、OS に合わせて実行する（timeout は 600000 を指定）。フォルダの場所は入れ方によって違うので、決め打ちせずに確認する。分からなければ `find ~/.claude -path '*/gpt-image/scripts/*'` などで探す。複数枚なら `run_in_background` で並列に走らせてよい。
+
+   **Mac**（Bash ツールで `scripts/generate.sh`）:
 
    ```bash
    zsh <スキルのフォルダ>/scripts/generate.sh <出力パス.png> "<プロンプト>" [landscape|portrait|square] [参照画像...]
    ```
+
+   **Windows**（PowerShell ツールで `scripts/generate.ps1`。引数は Mac 版と同じ並び）:
+
+   ```powershell
+   & '<スキルのフォルダ>\scripts\generate.ps1' '<出力パス.png>' '<プロンプト>' [landscape|portrait|square] [参照画像...]
+   ```
+
+   PowerShell では、プロンプトに `'` を含めるときは `''` と2つ重ねる。
 
 3. 成功すると保存先の絶対パス、解像度、`usage:`（トークン消費の目安）が出力される。**必ず Read で画像を開いて中身を確認する。**
    - 依頼と明らかに違う（要素の欠落、文字崩れ、比率違いなど）なら、プロンプトを具体化して1回だけ作り直す。それでもだめなら現状を見せてユーザーに判断を仰ぐ。
@@ -32,7 +42,7 @@ Codex CLI の組み込み `image_gen` ツールで画像を生成する。ChatGP
 
 ## 失敗したとき
 
-- **前提**: Mac 上の Claude Code など、ローカルのシェルで codex を動かせる環境が必要。claude.ai のアプリ（Web・スマホ）のようにローカルの CLI を動かせない環境では使えないので、その旨をユーザーに伝え、Mac の Claude Code で頼むよう案内する。
-- `codex CLI が見つかりません`: ChatGPT.app（Codex 同梱版）が未インストール。ユーザーに伝える。
-- 認証エラー: ユーザーにターミナルで `codex login` を実行してもらう（PATH に無い場合は、このスキルの `scripts/codex.sh login`）。
+- **前提**: Mac・Windows の Claude Code など、ローカルのシェルで codex を動かせる環境が必要。claude.ai のアプリ（Web・スマホ）のようにローカルの CLI を動かせない環境では使えないので、その旨をユーザーに伝え、PC の Claude Code で頼むよう案内する。
+- `codex CLI が見つかりません`: Mac は ChatGPT.app（Codex 同梱版）、Windows は Codex アプリが未インストール。ユーザーに伝える。
+- 認証エラー: ユーザーにターミナルで `codex login` を実行してもらう（PATH に無い場合、Mac はこのスキルの `scripts/codex.sh login`、Windows は Codex アプリを開いてログイン）。
 - `画像が生成されませんでした`: エラー出力にある Codex の回答とログを読む（Codex が生成ツールを呼ばずに終わった、など）。生成元は `~/.codex/generated_images/<thread_id>/` にあるので、画像があれば手動でコピーして救済してよい。

@@ -15,11 +15,21 @@ Antigravity CLI の `image-generator` サブエージェントで画像を生成
    - **出力パス**: 指定がなければ現在の作業ディレクトリの `out/<内容を表す英語スラッグ>.png`。既存ファイルを上書きしないよう、同名があれば `-2` などを付ける。拡張子が `.png` なら PNG に、`.jpg` なら JPEG に変換して保存される。
    - **参照画像**: 既存画像の編集やスタイル参照なら、そのパスを渡す。
 
-2. このスキルのフォルダ（この SKILL.md がある場所）にある `scripts/generate.sh` を実行する（Bash、timeout は 600000 を指定）。フォルダの場所は入れ方によって違うので、決め打ちせずに確認する。分からなければ `find ~/.claude -path '*/gemini-image/scripts/generate.sh'` などで探す。複数枚なら `run_in_background` で並列に走らせてよい。
+2. このスキルのフォルダ（この SKILL.md がある場所）にあるスクリプトを、OS に合わせて実行する（timeout は 600000 を指定）。フォルダの場所は入れ方によって違うので、決め打ちせずに確認する。分からなければ `find ~/.claude -path '*/gemini-image/scripts/*'` などで探す。複数枚なら `run_in_background` で並列に走らせてよい。
+
+   **Mac**（Bash ツールで `scripts/generate.sh`）:
 
    ```bash
    zsh <スキルのフォルダ>/scripts/generate.sh <出力パス.png> "<プロンプト>" [landscape|portrait|square] [参照画像...]
    ```
+
+   **Windows**（PowerShell ツールで `scripts/generate.ps1`。引数は Mac 版と同じ並び）:
+
+   ```powershell
+   & '<スキルのフォルダ>\scripts\generate.ps1' '<出力パス.png>' '<プロンプト>' [landscape|portrait|square] [参照画像...]
+   ```
+
+   PowerShell では、プロンプトに `'` を含めるときは `''` と2つ重ねる。
 
 3. 成功すると保存先の絶対パスと解像度が出力される。**必ず Read で画像を開いて中身を確認する。**
    - Gemini は依頼していない文字（看板・落款・タイトルなど）を画像に描き込みやすい。不要なら「画像内に文字を入れない」とプロンプトに明記して作り直す。
@@ -31,7 +41,9 @@ Antigravity CLI の `image-generator` サブエージェントで画像を生成
 
 ## 失敗したとき
 
-- **前提**: Mac 上の Claude Code など、ローカルのシェルで agy を動かせる環境が必要。claude.ai のアプリ（Web・スマホ）のようにローカルの CLI を動かせない環境では使えないので、その旨をユーザーに伝え、Mac の Claude Code で頼むよう案内する。
-- `agy（Antigravity CLI）が見つかりません`: ユーザーにターミナルで `curl -fsSL https://antigravity.google/cli/install.sh | bash` を実行してもらう。
-- `authentication required`: ユーザーにターミナルで `~/.local/bin/agy` を一度対話モードで起動し、Google アカウントでサインインしてもらう。
+- **前提**: Mac・Windows の Claude Code など、ローカルのシェルで agy を動かせる環境が必要。claude.ai のアプリ（Web・スマホ）のようにローカルの CLI を動かせない環境では使えないので、その旨をユーザーに伝え、PC の Claude Code で頼むよう案内する。
+- `agy（Antigravity CLI）が見つかりません`: ユーザーにターミナルでインストールしてもらう（スクリプトのダウンロードと実行になるので、ユーザー自身に実行してもらう）。
+  - Mac: `curl -fsSL https://antigravity.google/cli/install.sh | bash`
+  - Windows（PowerShell）: `irm https://antigravity.google/cli/install.ps1 | iex`
+- `authentication required`: ユーザーにターミナルで `agy` を一度対話モードで起動し、Google アカウントでサインインしてもらう（PATH に無い場合、Mac は `~/.local/bin/agy`、Windows は `%LOCALAPPDATA%\agy\bin\agy.exe`）。
 - `画像が生成されませんでした`: 表示された agy の回答を読む。画像は `~/.gemini/antigravity-cli/brain/<会話ID>/` に遅れて出ることがあるので、そこを確認して手動でコピーして救済してよい。

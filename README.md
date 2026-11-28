@@ -28,11 +28,11 @@ Claude Code から、ほかのモデルの CLI を呼び出して画像生成や
 
 必要なもの:
 
-- スキルを使う端末: **Mac の Claude Code**（スクリプトが zsh・`sips`・`plutil` とローカルの CLI を使います）。スキル自体はアカウントに入れておけばほかの端末にも同期されますが、claude.ai のアプリ（Web・スマホ）ではローカルの CLI を動かせないので、画像生成は使えません。
-- `gpt-image` / `codex`: Codex CLI。PATH に `codex` が無ければ ChatGPT.app 同梱版を使います。初回はターミナルで `codex login`。
-- `gemini-image` / `gemini`: Antigravity CLI（`agy`）。`curl -fsSL https://antigravity.google/cli/install.sh | bash` で入れ、初回は `agy` を対話モードで起動して Google アカウントでサインイン。
+- スキルを使う端末: **Mac または Windows の Claude Code**。画像生成スキルは、Mac では `generate.sh`（zsh・`sips`・`plutil`）、Windows では `generate.ps1`（Windows PowerShell 5.1 以上）を使います。サブエージェント（`codex` / `gemini`）は今のところ Mac 用です。スキル自体はアカウントに入れておけばほかの端末にも同期されますが、claude.ai のアプリ（Web・スマホ）ではローカルの CLI を動かせないので、画像生成は使えません。
+- `gpt-image` / `codex`: Codex CLI。PATH に `codex` が無ければ、Mac は ChatGPT.app 同梱版、Windows は Codex アプリ同梱版（`~/.codex` の中）を使います。初回はターミナルで `codex login`（Windows は Codex アプリでログインしてもよい）。
+- `gemini-image` / `gemini`: Antigravity CLI（`agy`）。Mac は `curl -fsSL https://antigravity.google/cli/install.sh | bash`、Windows は PowerShell で `irm https://antigravity.google/cli/install.ps1 | iex` で入れ、初回は `agy` を対話モードで起動して Google アカウントでサインイン。
 
-CLI のインストールとログインは、使う Mac ごとに必要です。
+CLI のインストールとログインは、使う端末ごとに必要です。
 
 ## 入れ方
 

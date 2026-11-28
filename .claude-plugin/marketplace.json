@@ -27,7 +27,7 @@
     },
     {
       "name": "gpt-image",
-      "description": "Codex CLI 経由で GPT の画像生成を使うスキル（Mac の Claude Code 用）",
+      "description": "Codex CLI 経由で GPT の画像生成を使うスキル（Mac・Windows の Claude Code 用）",
       "source": "./skills",
       "strict": false,
       "skills": [
@@ -36,7 +36,7 @@
     },
     {
       "name": "gemini-image",
-      "description": "Antigravity CLI 経由で Gemini の画像生成を使うスキル（Mac の Claude Code 用）",
+      "description": "Antigravity CLI 経由で Gemini の画像生成を使うスキル（Mac・Windows の Claude Code 用）",
       "source": "./skills",
       "strict": false,
       "skills": [
