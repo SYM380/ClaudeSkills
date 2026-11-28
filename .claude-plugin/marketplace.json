@@ -1,0 +1,19 @@
+{
+  "name": "ui-design-skills-study",
+  "owner": { "name": "SYM380" },
+  "metadata": {
+    "description": "UIを引き算で作るための考え方と、参考サイトからデザインシステムを作る手順のスキル集"
+  },
+  "plugins": [
+    {
+      "name": "ui-design-skills",
+      "description": "ui-subtraction（引き算のUI）と design-system-from-site（サイトからデザインシステムを作る）",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/ui-subtraction",
+        "./skills/design-system-from-site"
+      ]
+    }
+  ]
+}
