@@ -10,32 +10,17 @@
     {
       "name": "sym-ui",
       "description": "UIデザインのスキル。引き算のUI（ui-subtraction）と、参考サイトからデザインシステムを作る（design-system-from-site）",
-      "source": "./skills",
-      "strict": false,
-      "skills": [
-        "./ui-subtraction",
-        "./design-system-from-site"
-      ]
+      "source": "./plugins/sym-ui"
     },
     {
       "name": "sym-image",
       "description": "画像生成のスキル。Codex CLI 経由の GPT（gpt-image）と、Antigravity CLI 経由の Gemini（gemini-image）。Mac・Windows の Claude Code 用",
-      "source": "./skills",
-      "strict": false,
-      "skills": [
-        "./gpt-image",
-        "./gemini-image"
-      ]
+      "source": "./plugins/sym-image"
     },
     {
       "name": "sym-agent",
       "description": "Codex（GPT）や Gemini にコードレビューや調査を任せるサブエージェント（codex・gemini）。Mac・Windows の Claude Code 用",
-      "source": "./agents",
-      "strict": false,
-      "agents": [
-        "./codex.md",
-        "./gemini.md"
-      ]
+      "source": "./plugins/sym-agent"
     }
   ]
 }
