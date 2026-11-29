@@ -1,0 +1,7 @@
+{
+  "name": "sym-agent",
+  "description": "Codex（GPT）や Gemini にコードレビューや調査を任せるサブエージェント（codex・gemini）。Mac・Windows の Claude Code 用",
+  "author": {
+    "name": "SYM380"
+  }
+}

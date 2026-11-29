@@ -1,0 +1,7 @@
+{
+  "name": "sym-image",
+  "description": "画像生成のスキル。Codex CLI 経由の GPT（gpt-image）と、Antigravity CLI 経由の Gemini（gemini-image）。Mac・Windows の Claude Code 用",
+  "author": {
+    "name": "SYM380"
+  }
+}

@@ -110,12 +110,17 @@ npx skills add SYM380/ClaudeSkills
 ```
 .claude-plugin/marketplace.json   マーケットプレイス sym-claude-skills（プラグインの一覧）
 plugins/
+  sym-ui/.claude-plugin/plugin.json      プラグインの名前と説明
   sym-ui/skills/<スキル>/SKILL.md
+  sym-image/.claude-plugin/plugin.json
   sym-image/skills/<スキル>/SKILL.md
+  sym-agent/.claude-plugin/plugin.json
   sym-agent/agents/<サブエージェント>.md
 ```
 
-フォルダの分け方が、そのままプラグインの分け方です。スキルを足すときは、入れたいプラグインの `skills/` にフォルダを置くだけで読み込まれます。新しいプラグインを作るときは、`plugins/` にフォルダを作り、`marketplace.json` に1件足します。
+フォルダの分け方が、そのままプラグインの分け方です。スキルを足すときは、入れたいプラグインの `skills/` にフォルダを置くだけで読み込まれます。新しいプラグインを作るときは、`plugins/` にフォルダと `.claude-plugin/plugin.json` を作り、`marketplace.json` に1件足します。
+
+`plugin.json` には `version` を書いていません。書かないとコミットごとに新しい版として扱われ、`main` に入れた変更がそのまま更新として届きます。
 
 ## 更新するとき
 
