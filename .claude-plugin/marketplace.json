@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "sym-ui",
-      "description": "UIデザインのスキル。引き算のUI（ui-subtraction）と、参考サイトからデザインシステムを作る（design-system-from-site）",
+      "description": "UIデザインのスキル。引き算のUI（ui-subtraction）、参考サイトからデザインシステムを作る（design-system-from-site）、開発用の値の調整パネル（tuning-panel）",
       "source": "./plugins/sym-ui"
     },
     {

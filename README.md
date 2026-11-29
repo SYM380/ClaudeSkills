@@ -18,7 +18,7 @@ Claude で使うスキルとサブエージェントを自分用に雑多にま�
 
 | プラグイン | 中身 | 呼び出し名 |
 |---|---|---|
-| `sym-ui` | ui-subtraction, design-system-from-site | `/sym-ui:ui-subtraction` など |
+| `sym-ui` | ui-subtraction, design-system-from-site, tuning-panel | `/sym-ui:ui-subtraction` など |
 | `sym-image` | gpt-image, gemini-image | `/sym-image:gpt-image` など |
 | `sym-agent` | codex, gemini（サブエージェント） | `@sym-agent:codex` など |
 
@@ -36,6 +36,7 @@ AI にUIを作らせるときの、デザインのためのスキルです。
 |---|---|---|
 | [ui-subtraction](plugins/sym-ui/skills/ui-subtraction/SKILL.md) | 何を見せて何を削るか、動きをどこで使うか。補足を足す前に「削れないか・後回しにできないか・形や操作への反応で伝えられないか」を順に検討する | すべてのプロジェクト共通 |
 | [design-system-from-site](plugins/sym-ui/skills/design-system-from-site/SKILL.md) | 参考サイトやコードから見た目と動きの決まりを取り出してデザインシステムにまとめ、部品をトレースし、元にない部分を同じ考え方で補う | プロジェクトごと |
+| [tuning-panel](plugins/sym-ui/skills/tuning-panel/SKILL.md) | 開発中のWebアプリに、見た目や動きの値をその場で動かしてプレビューできる調整パネルを入れる。変えた値は差分か全部をコピーしてエージェントに渡す | 開発中だけ |
 
 見た目（書体・色・形・動きの値）はプロジェクトごとのデザインシステムで決め、`ui-subtraction` はその範囲の中で情報の絞り方だけを決めます。
 
