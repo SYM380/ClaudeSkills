@@ -72,9 +72,9 @@ Copy-Item agents\*.md "$env:USERPROFILE\.claude\agents\"
 
   ```
   /plugin marketplace add SYM380/ClaudeSkills
-  /plugin install sym-ui@claude-skills
-  /plugin install sym-image@claude-skills
-  /plugin install sym-agent@claude-skills
+  /plugin install sym-ui@sym-claude-skills
+  /plugin install sym-image@sym-claude-skills
+  /plugin install sym-agent@sym-claude-skills
   ```
 
   プラグインは分類ごとにまとめてあり、入れる・無効にするのはこの単位です。呼び出し名は「プラグイン名:スキル名」です。`/sym` と打つとこのリポジトリの候補が出て、`/sym-ui` のようにプラグイン名まで打つとその中のスキルが全部並びます。サブエージェントは `@sym` で出ます。

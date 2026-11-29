@@ -1,10 +1,10 @@
 {
-  "name": "claude-skills",
+  "name": "sym-claude-skills",
   "owner": {
     "name": "SYM380"
   },
   "metadata": {
-    "description": "UIデザインのスキルと、Codex・Gemini を Claude から使うためのスキルとサブエージェント"
+    "description": "claudeの自分用スキル"
   },
   "plugins": [
     {
