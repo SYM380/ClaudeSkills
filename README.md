@@ -68,17 +68,24 @@ Copy-Item agents\*.md "$env:USERPROFILE\.claude\agents\"
 
 ### そのほかの入れ方
 
-- Claude Code のプラグインとして入れる（スキルやサブエージェントが1つずつプラグインになっているので、必要なものだけ入れられます。入れるのは端末ごとです。アカウント設定で入れたスキルと重ならないよう、どちらか一方にしてください）:
+- Claude Code のプラグインとして入れる（入れるのは端末ごとです。アカウント設定で入れたスキルと重ならないよう、どちらか一方にしてください）:
 
   ```
   /plugin marketplace add SYM380/ClaudeSkills
-  /plugin install ui-subtraction@claude-skills
-  /plugin install design-system-from-site@claude-skills
-  /plugin install gpt-image@claude-skills
-  /plugin install gemini-image@claude-skills
-  /plugin install codex-agent@claude-skills
-  /plugin install gemini-agent@claude-skills
+  /plugin install sym-ui@claude-skills
+  /plugin install sym-image@claude-skills
+  /plugin install sym-agent@claude-skills
   ```
+
+  プラグインは分類ごとにまとめてあり、入れる・無効にするのはこの単位です。呼び出し名は「プラグイン名:スキル名」です。`/sym` と打つとこのリポジトリの候補が出て、`/sym-ui` のようにプラグイン名まで打つとその中のスキルが全部並びます。サブエージェントは `@sym` で出ます。
+
+  | プラグイン | 中身 | 呼び出し名 |
+  |---|---|---|
+  | `sym-ui` | ui-subtraction, design-system-from-site | `/sym-ui:ui-subtraction` など |
+  | `sym-image` | gpt-image, gemini-image | `/sym-image:gpt-image` など |
+  | `sym-agent` | codex, gemini（サブエージェント） | `sym-agent:codex` など |
+
+  アカウント設定から ZIP で入れた場合はプラグインの段がないので、`/ui-subtraction` のようにスキル名だけで呼び出します。
 
 - ほかのエージェント（Codex、Cursor など）にスキルを入れる:
 

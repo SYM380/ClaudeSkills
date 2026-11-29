@@ -8,56 +8,32 @@
   },
   "plugins": [
     {
-      "name": "ui-subtraction",
-      "description": "引き算のUI。補足や装飾を足す前に、削れないか・後回しにできないか・形や操作への反応で伝えられないかを順に検討する",
+      "name": "sym-ui",
+      "description": "UIデザインのスキル。引き算のUI（ui-subtraction）と、参考サイトからデザインシステムを作る（design-system-from-site）",
       "source": "./skills",
       "strict": false,
       "skills": [
-        "./ui-subtraction"
-      ]
-    },
-    {
-      "name": "design-system-from-site",
-      "description": "参考サイトやコードから見た目と動きの決まりを取り出し、プロジェクト用のデザインシステムを作る",
-      "source": "./skills",
-      "strict": false,
-      "skills": [
+        "./ui-subtraction",
         "./design-system-from-site"
       ]
     },
     {
-      "name": "gpt-image",
-      "description": "Codex CLI 経由で GPT の画像生成を使うスキル（Mac・Windows の Claude Code 用）",
+      "name": "sym-image",
+      "description": "画像生成のスキル。Codex CLI 経由の GPT（gpt-image）と、Antigravity CLI 経由の Gemini（gemini-image）。Mac・Windows の Claude Code 用",
       "source": "./skills",
       "strict": false,
       "skills": [
-        "./gpt-image"
-      ]
-    },
-    {
-      "name": "gemini-image",
-      "description": "Antigravity CLI 経由で Gemini の画像生成を使うスキル（Mac・Windows の Claude Code 用）",
-      "source": "./skills",
-      "strict": false,
-      "skills": [
+        "./gpt-image",
         "./gemini-image"
       ]
     },
     {
-      "name": "codex-agent",
-      "description": "Codex（GPT）にコードレビューや調査を任せるサブエージェント（Mac・Windows の Claude Code 用）",
+      "name": "sym-agent",
+      "description": "Codex（GPT）や Gemini にコードレビューや調査を任せるサブエージェント（codex・gemini）。Mac・Windows の Claude Code 用",
       "source": "./agents",
       "strict": false,
       "agents": [
-        "./codex.md"
-      ]
-    },
-    {
-      "name": "gemini-agent",
-      "description": "Gemini にコードレビューや調査を任せるサブエージェント（Mac・Windows の Claude Code 用）",
-      "source": "./agents",
-      "strict": false,
-      "agents": [
+        "./codex.md",
         "./gemini.md"
       ]
     }
