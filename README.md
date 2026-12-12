@@ -19,7 +19,7 @@ Claude で使うスキルとサブエージェントを自分用に雑多にま�
 | プラグイン | 中身 | 呼び出し名 |
 |---|---|---|
 | `sym-ui` | ui-subtraction, design-system-from-site, tuning-panel | `/sym-ui:ui-subtraction` など |
-| `sym-image` | gpt-image, gemini-image | `/sym-image:gpt-image` など |
+| `sym-image` | gpt-image, gemini-image, seedream-image | `/sym-image:gpt-image` など |
 | `sym-agent` | codex, gemini（サブエージェント） | `@sym-agent:codex` など |
 
 呼び出し名は「プラグイン名:スキル名」です。`/sym` と打つとこのリポジトリの候補が出て、`/sym-ui` のようにプラグイン名まで打つとその中のスキルが全部並びます。サブエージェントは `@sym` で出ます。頼み方に合わせて Claude が自分で使うこともあります。
@@ -42,12 +42,13 @@ AI にUIを作らせるときの、デザインのためのスキルです。
 
 ### sym-image: 画像生成
 
-ほかのモデルの CLI を呼び出して画像を作ります。
+ほかのモデルの CLI や API を呼び出して画像を作ります。
 
 | スキル | 役割 |
 |---|---|
 | [gpt-image](plugins/sym-image/skills/gpt-image/SKILL.md) | Codex CLI 経由で GPT の画像生成を使う。画像生成を頼まれたときの既定 |
 | [gemini-image](plugins/sym-image/skills/gemini-image/SKILL.md) | Antigravity CLI 経由で Gemini の画像生成を使う。画像内の日本語や和風・イラスト調を重視したいとき |
+| [seedream-image](plugins/sym-image/skills/seedream-image/SKILL.md) | BytePlus ModelArk の API 経由で Seedream を使う。4K などの高解像度、写真のようなリアルさ、複数の参照画像を組み合わせた編集を重視したいとき。API キーが要り、1枚ごとに課金される |
 
 Mac では `generate.sh`（zsh・`sips`・`plutil`）、Windows では `generate.ps1`（Windows PowerShell 5.1 以上）を使います。
 
@@ -64,11 +65,12 @@ Mac・Windows とも Bash ツール（Windows では Git Bash）で CLI を動�
 
 ### sym-image・sym-agent に必要なもの
 
-どちらもアカウントのログインで動くので、API キーは要りません。CLI のインストールとログインは、使う端末ごとに必要です。
+`seedream-image` 以外はアカウントのログインで動くので、API キーは要りません。CLI のインストールとログインは、使う端末ごとに必要です。
 
 - 端末: **Mac または Windows の Claude Code**。claude.ai のアプリ（Web・スマホ）ではローカルの CLI を動かせないので使えません。
 - `gpt-image` / `codex`: Codex CLI。PATH に `codex` が無ければ、Mac は ChatGPT.app 同梱版、Windows は Codex アプリ同梱版（`~/.codex` の中）を使います。初回はターミナルで `codex login`（Windows は Codex アプリでログインしてもよい）。
 - `gemini-image` / `gemini`: Antigravity CLI（`agy`）。Mac は `curl -fsSL https://antigravity.google/cli/install.sh | bash`、Windows は PowerShell で `irm https://antigravity.google/cli/install.ps1 | iex` で入れ、初回は `agy` を対話モードで起動して Google アカウントでサインイン。
+- `seedream-image`: CLI は要らず、BytePlus ModelArk の API キーが要る（従量課金）。コンソールでキーを作り、使うモデルを開通してから、環境変数 `ARK_API_KEY` か `~/.config/sym-image/ark_api_key` に置く。保存の手順は [SKILL.md](plugins/sym-image/skills/seedream-image/SKILL.md#api-キーの準備) に。
 
 ## そのほかの入れ方
 
