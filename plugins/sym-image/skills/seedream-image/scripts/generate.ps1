@@ -31,6 +31,8 @@ $keyFile = Join-Path $HOME '.config\sym-image\ark_api_key'
 if (-not $key -and (Test-Path -LiteralPath $keyFile)) {
   $key = ([IO.File]::ReadAllText($keyFile)) -replace '\s', ''
 }
+# クラウド環境ではキーがコンテナの中に無いので、仮の値で送ってプロキシに本物と差し替えてもらう
+if (-not $key -and $env:CLAUDE_CODE_REMOTE -eq 'true') { $key = 'injected-by-proxy' }
 if (-not $key) {
   [Console]::Error.WriteLine("API キーがありません。環境変数 ARK_API_KEY を設定するか、$keyFile にキーを保存してください")
   exit 3
@@ -72,7 +74,7 @@ $body = [ordered]@{
   model = $model
   prompt = $Prompt
   size = $size
-  response_format = 'url'
+  response_format = 'b64_json'
   watermark = $false
   sequential_image_generation = 'disabled'
 }
@@ -103,8 +105,11 @@ try {
 
 $result = $null
 try { $result = $resText | ConvertFrom-Json } catch {}
-$url = if ($result -and $result.data) { @($result.data)[0].url } else { $null }
-if ($status -ne 200 -or -not $url) {
+# 画像は応答の中に base64 で入れてもらう（別のホストから取りに行かずに済む）
+$first = if ($result -and $result.data) { @($result.data)[0] } else { $null }
+$b64 = if ($first) { $first.b64_json } else { $null }
+$url = if ($first -and -not $b64) { $first.url } else { $null }
+if ($status -ne 200 -or (-not $b64 -and -not $url)) {
   [Console]::Error.WriteLine("画像が生成されませんでした（HTTP $status, model: $model, size: $size）")
   $err = if ($result -and $result.error) { $result.error } elseif ($result -and $result.data -and @($result.data)[0].error) { @($result.data)[0].error } else { $null }
   if ($err) {
@@ -115,14 +120,21 @@ if ($status -ne 200 -or -not $url) {
   exit 1
 }
 
-# 返ってくる URL は期限付きなので、すぐに取得する
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ('seedream-image-' + [guid]::NewGuid().ToString('N'))
 try {
-  try {
-    Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 120 -OutFile $tmp
-  } catch {
-    [Console]::Error.WriteLine("画像のダウンロードに失敗しました: $url")
-    exit 1
+  if ($b64) {
+    try { [IO.File]::WriteAllBytes($tmp, [Convert]::FromBase64String($b64)) } catch {
+      [Console]::Error.WriteLine('画像データを読み取れませんでした')
+      exit 1
+    }
+  } else {
+    # base64 で返らなかったときは URL から取る（URL は期限付きなので、すぐに取得する）
+    try {
+      Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 120 -OutFile $tmp
+    } catch {
+      [Console]::Error.WriteLine("画像のダウンロードに失敗しました: $url")
+      exit 1
+    }
   }
 
   # 中身の形式を見て、出力拡張子と違えば変換する

@@ -2,6 +2,7 @@
 # Seedream（BytePlus ModelArk の画像生成 API）で画像を1枚生成し、指定パスに保存する。
 # 使い方: generate.sh <出力パス.png|.jpg> <プロンプト> [landscape|portrait|square|2K|4K|<幅>x<高さ>] [参照画像...]
 # API キーは環境変数 ARK_API_KEY か ~/.config/sym-image/ark_api_key から読む。
+# Claude Code のクラウド環境では、キーはネットワークシークレットに保存し、通信の途中でプロキシが付け足す。
 # モデルは環境変数 SEEDREAM_MODEL で変えられる（既定: dola-seedream-5-5-261028）。
 set -e
 
@@ -27,6 +28,10 @@ KEY="${ARK_API_KEY:-}"
 KEY_FILE="$HOME/.config/sym-image/ark_api_key"
 if [[ -z "$KEY" && -r "$KEY_FILE" ]]; then
   KEY="$(<"$KEY_FILE")"; KEY="${KEY//[[:space:]]/}"
+fi
+# クラウド環境ではキーがコンテナの中に無いので、仮の値で送ってプロキシに本物と差し替えてもらう
+if [[ -z "$KEY" && "${CLAUDE_CODE_REMOTE:-}" == true ]]; then
+  KEY=injected-by-proxy
 fi
 if [[ -z "$KEY" ]]; then
   echo "API キーがありません。環境変数 ARK_API_KEY を設定するか、$KEY_FILE にキーを保存してください" >&2
@@ -98,7 +103,7 @@ mime_of() {
   print -rn -- '{"model":'; json_str "$MODEL"
   print -rn -- ',"prompt":'; json_str "$PROMPT"
   print -rn -- ',"size":'; json_str "$SIZE"
-  print -rn -- ',"response_format":"url","watermark":false,"sequential_image_generation":"disabled"'
+  print -rn -- ',"response_format":"b64_json","watermark":false,"sequential_image_generation":"disabled"'
   # output_format は Seedream 5 以降だけが受け付ける。4.x は JPEG で返るので保存時に変換する
   [[ "$MODEL" == *seedream-5* ]] && print -rn -- ",\"output_format\":\"$FORMAT\""
   if (( ${#REFS} )); then
@@ -126,8 +131,11 @@ HTTP="$(curl -sS -o "$WORK/res.json" -w '%{http_code}' --max-time 300 \
   exit 1
 }
 
-URL="$(json_get data.0.url "$WORK/res.json")"
-if [[ "$HTTP" != 200 || -z "$URL" ]]; then
+# 画像は応答の中に base64 で入れてもらう（別のホストから取りに行かずに済む）
+json_get data.0.b64_json "$WORK/res.json" | tr -d '\n' >"$WORK/img.b64"
+URL=""
+[[ -s "$WORK/img.b64" ]] || URL="$(json_get data.0.url "$WORK/res.json")"
+if [[ "$HTTP" != 200 || ( ! -s "$WORK/img.b64" && -z "$URL" ) ]]; then
   CODE="$(json_get error.code "$WORK/res.json")"; MSG="$(json_get error.message "$WORK/res.json")"
   [[ -z "$MSG" ]] && { CODE="$(json_get data.0.error.code "$WORK/res.json")"; MSG="$(json_get data.0.error.message "$WORK/res.json")"; }
   echo "画像が生成されませんでした（HTTP $HTTP, model: $MODEL, size: $SIZE）" >&2
@@ -135,8 +143,12 @@ if [[ "$HTTP" != 200 || -z "$URL" ]]; then
   exit 1
 fi
 
-# 返ってくる URL は期限付きなので、すぐに取得する
-curl -sSf --max-time 120 -o "$WORK/img" "$URL" || { echo "画像のダウンロードに失敗しました: $URL" >&2; exit 1; }
+if [[ -s "$WORK/img.b64" ]]; then
+  base64 --decode <"$WORK/img.b64" >"$WORK/img" || { echo "画像データを読み取れませんでした" >&2; exit 1; }
+else
+  # base64 で返らなかったときは URL から取る（URL は期限付きなので、すぐに取得する）
+  curl -sSf --max-time 120 -o "$WORK/img" "$URL" || { echo "画像のダウンロードに失敗しました: $URL" >&2; exit 1; }
+fi
 
 # 中身の形式を見て、出力拡張子と違えば変換する（Mac は sips）
 case "$(file -b --mime-type "$WORK/img")" in

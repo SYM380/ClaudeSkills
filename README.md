@@ -70,7 +70,7 @@ Mac・Windows とも Bash ツール（Windows では Git Bash）で CLI を動�
 - 端末: **Mac または Windows の Claude Code**。claude.ai のアプリ（Web・スマホ）ではローカルの CLI を動かせないので使えません。
 - `gpt-image` / `codex`: Codex CLI。PATH に `codex` が無ければ、Mac は ChatGPT.app 同梱版、Windows は Codex アプリ同梱版（`~/.codex` の中）を使います。初回はターミナルで `codex login`（Windows は Codex アプリでログインしてもよい）。
 - `gemini-image` / `gemini`: Antigravity CLI（`agy`）。Mac は `curl -fsSL https://antigravity.google/cli/install.sh | bash`、Windows は PowerShell で `irm https://antigravity.google/cli/install.ps1 | iex` で入れ、初回は `agy` を対話モードで起動して Google アカウントでサインイン。
-- `seedream-image`: CLI は要らず、BytePlus ModelArk の API キーが要る（従量課金）。コンソールでキーを作り、使うモデルを開通してから、環境変数 `ARK_API_KEY` か `~/.config/sym-image/ark_api_key` に置く。保存の手順は [SKILL.md](plugins/sym-image/skills/seedream-image/SKILL.md#api-キーの準備) に。
+- `seedream-image`: CLI は要らず、BytePlus ModelArk の API キーが要る（従量課金）。コンソールでキーを作り、使うモデルを開通してから、環境変数 `ARK_API_KEY` か `~/.config/sym-image/ark_api_key` に置く。Claude Code のクラウド環境で使うときは、クラウド環境のネットワークシークレットにも保存する。保存の手順は [SKILL.md](plugins/sym-image/skills/seedream-image/SKILL.md#api-キーの準備) に。
 
 ## そのほかの入れ方
 
