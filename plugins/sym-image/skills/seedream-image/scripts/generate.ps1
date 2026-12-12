@@ -76,7 +76,6 @@ $body = [ordered]@{
   size = $size
   response_format = 'b64_json'
   watermark = $false
-  sequential_image_generation = 'disabled'
 }
 # output_format は Seedream 5 以降だけが受け付ける。4.x は JPEG で返るので保存時に変換する
 if ($model -like '*seedream-5*') { $body.output_format = $format }

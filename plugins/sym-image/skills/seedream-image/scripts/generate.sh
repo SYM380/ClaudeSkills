@@ -103,7 +103,7 @@ mime_of() {
   print -rn -- '{"model":'; json_str "$MODEL"
   print -rn -- ',"prompt":'; json_str "$PROMPT"
   print -rn -- ',"size":'; json_str "$SIZE"
-  print -rn -- ',"response_format":"b64_json","watermark":false,"sequential_image_generation":"disabled"'
+  print -rn -- ',"response_format":"b64_json","watermark":false'
   # output_format は Seedream 5 以降だけが受け付ける。4.x は JPEG で返るので保存時に変換する
   [[ "$MODEL" == *seedream-5* ]] && print -rn -- ",\"output_format\":\"$FORMAT\""
   if (( ${#REFS} )); then
