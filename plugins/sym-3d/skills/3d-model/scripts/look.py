@@ -1,0 +1,7 @@
+"""仕上がりを決まった向きで撮る。 blender -b <造形.blend> --factory-startup --python look.py -- <出力の頭> [方位,仰角,中心の高さ,幅 …]（高さと幅は全高=1）。省くと全体の 4 方向だけ。中心から外れた所へ寄るときは at=x,y を足す。寄りは、見たい所に合わせて渡す"""
+import bpy,math,sys; from mathutils import Vector
+A=sys.argv[sys.argv.index('--')+1:]; opt=dict(a.split('=') for a in A if a[:3]=='at='); A=[a for a in A if a[:3]!='at=']; AT=[float(v) for v in opt.get('at','0,0').split(',')]; S=[tuple(map(float,a.split(','))) for a in A[1:]] or [(0,0,.5,1.08),(35,8,.5,1.08),(90,0,.5,1.08),(180,0,.5,1.08)]
+sc=bpy.context.scene; H=max((o.matrix_world@Vector(c)).z for o in bpy.data.objects if o.type=='MESH' for c in o.bound_box)
+sc.render.engine='BLENDER_WORKBENCH'; sh=sc.display.shading; sh.light='STUDIO'; sh.color_type='MATERIAL'; sh.show_cavity=True; sc.view_settings.view_transform='Standard'; sc.world=bpy.data.worlds.new('w'); sc.world.color=(.9,.9,.9); sh.background_type='WORLD'; sc.render.resolution_x=sc.render.resolution_y=560
+cam=bpy.data.objects.new('c',bpy.data.cameras.new('c')); cam.data.type='ORTHO'; sc.collection.objects.link(cam); sc.camera=cam
+for i,(az,el,z,s) in enumerate(S): a,e=math.radians(az-90),math.radians(el); d=Vector((math.cos(a)*math.cos(e),math.sin(a)*math.cos(e),math.sin(e))); cam.location=Vector((AT[0]*H,AT[1]*H,z*H))+d*8; cam.rotation_euler=d.to_track_quat('Z','Y').to_euler(); cam.data.ortho_scale=s*H; sc.render.filepath=f'{A[0]}_{i}.png'; bpy.ops.render.render(write_still=True)

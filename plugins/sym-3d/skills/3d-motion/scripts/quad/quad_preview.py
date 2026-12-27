@@ -1,0 +1,7 @@
+"""見せる動画の元のコマを、1 周分ぜんぶ撮る。 blender -b <動きの入った .blend> --factory-startup --python quad_preview.py -- <出力の頭> <方位（90＝真横）> <動きの名前> [写す幅=1.72（体高=1）]
+写す幅は、立ち姿でなく、脚がいちばん開くコマで決める（走りは 1.5 だと後ろ足が切れた）"""
+import bpy,sys,math; from mathutils import Vector
+A=sys.argv[sys.argv.index('--')+1:]; sc=bpy.context.scene; sc.render.engine='BLENDER_WORKBENCH'; sh=sc.display.shading; sh.light='STUDIO'; sh.studio_light='paint.sl'; sh.color_type='MATERIAL'; sc.view_settings.view_transform='Standard'; sc.view_settings.exposure=.3; sc.world=sc.world or bpy.data.worlds.new('w'); sc.world.color=(.8,.8,.8); sh.background_type='WORLD'; sc.render.resolution_x=720; sc.render.resolution_y=600; sc.display.render_aa='16'
+H=max((o.matrix_world@Vector(c)).z for o in bpy.data.objects if o.type=='MESH' for c in o.bound_box); a,e=math.radians(float(A[1])-90),math.radians(8); d=Vector((math.cos(a)*math.cos(e),math.sin(a)*math.cos(e),math.sin(e))); cam=bpy.data.objects.new('c',bpy.data.cameras.new('c')); cam.data.type='ORTHO'; cam.data.ortho_scale=(float(A[3]) if len(A)>3 else 1.72)*H; cam.location=Vector((0,.05*H,.5*H))+d*4; cam.rotation_euler=d.to_track_quat('Z','Y').to_euler(); sc.collection.objects.link(cam); sc.camera=cam
+an=bpy.data.objects['rig'].animation_data; an.action=bpy.data.actions[A[2]]; an.action_slot=an.action.slots[0]
+for f in range(round(an.action.frame_range[1])-1): sc.frame_set(f+1); sc.render.filepath=f'{A[0]}_{f:02d}.png'; bpy.ops.render.render(write_still=True)

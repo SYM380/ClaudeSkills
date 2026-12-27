@@ -1,0 +1,7 @@
+{
+  "name": "sym-3d",
+  "description": "3Dモデル制作のスキル。設定画の三面図を作る（3d-reference）、部品分けした軽いモデルにする（3d-model）、骨を入れて動かす（3d-motion）、ブラウザで確認する（3d-viewer）。Blender が要る。Windows の Claude Code で確認",
+  "author": {
+    "name": "SYM380"
+  }
+}

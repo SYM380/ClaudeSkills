@@ -12,15 +12,17 @@ Claude で使うスキルとサブエージェントを自分用に雑多にま�
 /plugin install sym-ui@sym-claude-skills
 /plugin install sym-image@sym-claude-skills
 /plugin install sym-agent@sym-claude-skills
+/plugin install sym-3d@sym-claude-skills
 ```
 
-プラグインは用途ごとに3つあり、入れる・無効にするのはこの単位です。必要なものだけ入れられます。
+プラグインは用途ごとに4つあり、入れる・無効にするのはこの単位です。必要なものだけ入れられます。
 
 | プラグイン | 中身 | 呼び出し名 |
 |---|---|---|
 | `sym-ui` | ui-subtraction, design-system-from-site, tuning-panel | `/sym-ui:ui-subtraction` など |
 | `sym-image` | gpt-image, gemini-image, seedream-image | `/sym-image:gpt-image` など |
 | `sym-agent` | codex, gemini（サブエージェント） | `@sym-agent:codex` など |
+| `sym-3d` | 3d-reference, 3d-model, 3d-motion, 3d-viewer | `/sym-3d:3d-reference` など |
 
 呼び出し名は「プラグイン名:スキル名」です。`/sym` と打つとこのリポジトリの候補が出て、`/sym-ui` のようにプラグイン名まで打つとその中のスキルが全部並びます。サブエージェントは `@sym` で出ます。頼み方に合わせて Claude が自分で使うこともあります。
 
@@ -63,6 +65,17 @@ Mac では `generate.sh`（zsh・`sips`・`plutil`）、Windows では `generate
 
 Mac・Windows とも Bash ツール（Windows では Git Bash）で CLI を動かします。
 
+### sym-3d: 3Dモデル制作
+
+イラスト・写真・キーワードから、映像などに使える3Dモデル（GLB / FBX / .blend）を作り、動きまで付けます。4つは工程順に並んでいて、`3d-reference` から始めます。画像・動画・造形の各段階で確認を挟みます。
+
+| スキル | 役割 |
+|---|---|
+| [3d-reference](plugins/sym-3d/skills/3d-reference/SKILL.md) | 用途・ポリゴン数・動きを決め、寸法のそろった三面図を作る |
+| [3d-model](plugins/sym-3d/skills/3d-model/SKILL.md) | Tripo で形の元を作り、部品ごとに四角形の面を張り直す。硬い製品は寸法から組む |
+| [3d-motion](plugins/sym-3d/skills/3d-motion/SKILL.md) | 骨を入れ、生成した動画を参考に歩き・走り・開閉などを付け、全コマでめり込みを検査する |
+| [3d-viewer](plugins/sym-3d/skills/3d-viewer/SKILL.md) | ブラウザで回して確認できるビューアを作る。ワイヤーフレーム、ボーン、部品の表示、参考動画との並列再生 |
+
 ### sym-image・sym-agent に必要なもの
 
 `seedream-image` 以外はアカウントのログインで動くので、API キーは要りません。CLI のインストールとログインは、使う端末ごとに必要です。
@@ -71,6 +84,22 @@ Mac・Windows とも Bash ツール（Windows では Git Bash）で CLI を動�
 - `gpt-image` / `codex`: Codex CLI。PATH に `codex` が無ければ、Mac は ChatGPT.app 同梱版、Windows は Codex アプリ同梱版（`~/.codex` の中）を使います。初回はターミナルで `codex login`（Windows は Codex アプリでログインしてもよい）。
 - `gemini-image` / `gemini`: Antigravity CLI（`agy`）。Mac は `curl -fsSL https://antigravity.google/cli/install.sh | bash`、Windows は PowerShell で `irm https://antigravity.google/cli/install.ps1 | iex` で入れ、初回は `agy` を対話モードで起動して Google アカウントでサインイン。
 - `seedream-image`: CLI は要らず、BytePlus ModelArk の API キーが要る（従量課金）。コンソールでキーを作り、使うモデルを開通してから、環境変数 `ARK_API_KEY` か `~/.config/sym-image/ark_api_key` に置く。Claude Code のクラウド環境で使うときは、クラウド環境のネットワークシークレットにも保存する。保存の手順は [SKILL.md](plugins/sym-image/skills/seedream-image/SKILL.md#api-キーの準備) に。
+
+### sym-3d に必要なもの
+
+動作を確かめたのは Windows の Claude Code（Git Bash）だけです。Mac 用の場所も探しますが、試していません。
+
+- Blender 5.1 と、numpy・Pillow・scipy の入った Python（動画を扱う工程では `av` も）。場所は `~/.config/sym-3d/env.sh` に書く。なければよくある場所を探す
+
+  ```
+  BLENDER="/c/Program Files/Blender Foundation/Blender 5.1/blender.exe"
+  PY="/c/path/to/python.exe"
+  ```
+- `3d-reference`: Codex へのログイン（`gpt-image` と同じ）
+- `3d-model`: Tripo の CLI とログイン。1回の生成ごとに課金される（始める前に金額を確認する）。寸法から組む製品だけなら要らない
+- `3d-motion`: 参考動画に MiniMax H3 を使う。**使えるのは `local-comfyui` スキルが入っている環境だけ**で、このリポジトリには含まない。見当たらなければ、スキルが止まって確認する
+
+`3d-model/references/flow_reference.png` は Blender Studio の Human Base Meshes（CC0）を撮ったものです。ビューアは three.js（MIT）を CDN から読み込みます。
 
 ## そのほかの入れ方
 
@@ -81,7 +110,7 @@ claude.ai・デスクトップ・スマホでもスキルを使いたいとき�
 1. スキルのフォルダを、フォルダごと ZIP にする。
 
    ```
-   for d in plugins/*/skills/*/; do s=$(basename "$d"); (cd "$(dirname "$d")" && zip -qr "$OLDPWD/$s.zip" "$s" -x '*.DS_Store'); done
+   for d in plugins/*/skills/*/; do s=$(basename "$d"); (cd "$(dirname "$d")" && zip -qr "$OLDPWD/$s.zip" "$s" -x '*.DS_Store' '*__pycache__*'); done
    ```
 
    リポジトリの直下に `ui-subtraction.zip` などができ、その中に `ui-subtraction/SKILL.md` が入る形になります。
@@ -119,6 +148,8 @@ plugins/
   sym-image/skills/<スキル>/SKILL.md
   sym-agent/.claude-plugin/plugin.json
   sym-agent/agents/<サブエージェント>.md
+  sym-3d/.claude-plugin/plugin.json
+  sym-3d/skills/<スキル>/SKILL.md
 ```
 
 フォルダの分け方が、そのままプラグインの分け方です。スキルを足すときは、入れたいプラグインの `skills/` にフォルダを置くだけで読み込まれます。新しいプラグインを作るときは、`plugins/` にフォルダと `.claude-plugin/plugin.json` を作り、`marketplace.json` に1件足します。

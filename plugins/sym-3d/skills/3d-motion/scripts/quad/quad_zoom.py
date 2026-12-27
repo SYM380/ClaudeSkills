@@ -1,0 +1,7 @@
+"""曲がる所の寄り。 blender -b rig.blend --factory-startup --python quad_zoom.py -- <出力の頭> <コマ,コマ…> <動きの名前> 方位,仰角,y,z,写す幅 …（高さ=1。縞を付けて折れ・くぼみを見る）"""
+import bpy,sys,math; from mathutils import Vector
+A=sys.argv[sys.argv.index('--')+1:]; sc=bpy.context.scene; an=bpy.data.objects['rig'].animation_data; an.action=bpy.data.actions[A.pop(2)]; an.action_slot=an.action.slots[0]; sc.render.engine='BLENDER_WORKBENCH'; sh=sc.display.shading; sh.light='STUDIO'; sh.color_type='MATERIAL'; sh.show_cavity=True; sh.cavity_type='BOTH'; sc.view_settings.view_transform='Standard'; sc.view_settings.exposure=.6; sc.world=sc.world or bpy.data.worlds.new('w'); sc.world.color=(.9,.9,.9); sh.background_type='WORLD'
+H=max((o.matrix_world@Vector(c)).z for o in bpy.data.objects if o.type=='MESH' for c in o.bound_box); cam=bpy.data.objects.new('c',bpy.data.cameras.new('c')); cam.data.type='ORTHO'; sc.collection.objects.link(cam); sc.camera=cam; sc.render.resolution_x=sc.render.resolution_y=420; n=0
+for v in A[2:]:
+    az,el,y,z,s=map(float,v.split(',')); a,e=math.radians(az-90),math.radians(el); d=Vector((math.cos(a)*math.cos(e),math.sin(a)*math.cos(e),math.sin(e))); cam.location=Vector((0,y,z))*H+d*4; cam.rotation_euler=d.to_track_quat('Z','Y').to_euler(); cam.data.ortho_scale=s*H
+    for f in A[1].split(','): sc.frame_set(int(f)); sc.render.filepath=f'{A[0]}_{n:02d}.png'; bpy.ops.render.render(write_still=True); n+=1

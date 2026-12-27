@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>3Dビューア</title>
+<meta name="claude:search" content="3Dモデル（GLB）を並べて確認するビューア。左上のリストでモデルと部品の表示を切り替え、動きを選んで再生・コマ送りし、右上でボーン・ワイヤーフレーム・形・色の表示と角度を切り替える。3D model viewer for side by side review, turntable, wireframe.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#f4f4f3;--ink:#242424;--dim:#6e6e6c;--ease:cubic-bezier(.2,.8,.2,1)} /* one fixed neutral ground, so colours are always judged the same way */
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+main{position:relative;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+canvas:active{cursor:grabbing}
+#load{position:absolute;z-index:2;inset:0 0 auto;height:2px;background:var(--ink);transform-origin:0 0;transform:scaleX(0);transition:transform .2s linear,opacity .3s}
+#msg{position:absolute;z-index:2;inset:0;margin:auto;width:fit-content;height:fit-content;padding:16px}
+button{font:inherit;color:var(--dim);border:0;background:none;padding:0;cursor:pointer;transition:color .16s,opacity .16s,scale .16s var(--ease)}
+button:active{scale:.93;transition-duration:.05s}
+button:focus-visible,input:focus-visible,#giz g:focus-visible circle{outline:2px solid var(--ink);outline-offset:1px;border-radius:6px}
+svg{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;display:block}
+/* viewing aids: small and quiet, top right, as in a DCC viewport */
+#aid{position:absolute;z-index:2;top:8px;right:8px;display:grid;justify-items:center;gap:2px;opacity:.72;transition:opacity .2s}
+#aid:hover,#aid:focus-within{opacity:1}
+#shade{position:relative;display:flex}#modes{display:flex;gap:6px}
+#bones[aria-pressed=true]{color:var(--ink);background:#0000000f}
+#shade i{position:absolute;inset:0 auto 0 0;width:28px;border-radius:6px;background:#0000000f;transform:translateX(calc(var(--i,0)*100%));transition:transform .2s var(--ease)}
+#modes button{position:relative;width:28px;height:28px;border-radius:6px;display:grid;place-items:center}
+#modes svg{width:16px;height:16px}
+#giz{width:84px;height:84px;touch-action:none;cursor:grab;stroke:none}
+#giz g{cursor:pointer;outline:0}
+#giz circle{transition:r .16s var(--ease)}
+#giz g:hover circle{r:9.5px}
+#giz text{font-size:9.5px;font-weight:600;text-anchor:middle;dominant-baseline:central;fill:#fff;pointer-events:none}
+@media(pointer:coarse){#shade i,#modes button{width:38px;height:38px}#giz{width:104px;height:104px}}
+/* outliner: what is in the scene, top left, one row each, with an eye */
+#list{position:absolute;z-index:2;top:8px;left:8px;width:max-content;max-width:min(240px,46%);max-height:calc(100% - 16px);overflow:auto;scrollbar-width:none;font-size:13px;--row:24px}
+#list div{display:flex;align-items:center;height:var(--row);border-radius:5px}
+#list .part{padding-left:32px;color:var(--dim)}
+#list button{height:var(--row)}
+#list .fold,#list .gap{flex:none;width:18px;display:grid;place-items:center}
+#list .fold svg{width:10px;height:10px;transition:rotate .16s var(--ease)}
+#list .fold[aria-expanded=true] svg{rotate:90deg}
+#list .row{flex:1;display:flex;align-items:center;gap:6px;padding:0 6px 0 2px;color:inherit;text-align:left}
+#list .row:active{scale:1;opacity:.5}
+#list span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list small{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+#list small:empty{display:none}
+#list .row svg{flex:none;width:14px;height:14px;color:var(--dim)}
+#list [aria-pressed=true] .off,#list [aria-pressed=false] .on{display:none}
+#list [aria-pressed=false],#list .mute{color:#8a8a87}
+@media(hover:hover){#list div:hover{background:#0000000a}}
+@media(pointer:coarse){#list{--row:36px}}
+footer{position:relative;z-index:2;display:flex;align-items:center;gap:0 8px;width:min(100%,960px);margin:auto;padding:0 12px 8px}
+#clip{flex:none;max-width:45%;height:44px;appearance:none;font:inherit;color:var(--ink);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%236e6e6c' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3.7l3 3 3-3'/%3E%3C/svg%3E") no-repeat right 14px center/10px;border:0;padding:0 34px 0 14px;text-overflow:ellipsis;cursor:pointer;border-radius:6px;transition:opacity .16s}
+#clip:active{opacity:.5}#clip:focus-visible{outline:1.5px solid var(--dim);outline-offset:-4px;border-radius:10px}
+.scrub{flex:1 1 0;display:flex;align-items:center;position:relative}
+#play{position:relative;flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--ink)}
+#play svg{width:20px;height:20px;grid-area:1/1;fill:currentColor;transition:opacity .16s,scale .2s var(--ease)}
+#play[aria-pressed=true] .go,#play[aria-pressed=false] .stop{opacity:0;scale:.5}
+#pace{flex:none;height:28px;padding:0 10px;border-radius:6px;font-size:13px;white-space:nowrap}
+#pace[aria-pressed=true]{color:var(--ink);background:#0000000f}
+@media(pointer:coarse){#pace{height:38px}}
+@media(hover:hover){button:hover{color:var(--ink)}}
+input{flex:1;appearance:none;height:44px;margin:0;background:none;cursor:pointer}
+input::-webkit-slider-runnable-track{height:2px;background:#c9c9c6;border-radius:1px}
+input::-moz-range-track{height:2px;background:#c9c9c6}
+input::-webkit-slider-thumb{appearance:none;width:12px;height:12px;margin-top:-5px;border-radius:50%;background:var(--ink);transition:scale .16s var(--ease)}
+input::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:var(--ink)}
+input:active::-webkit-slider-thumb{scale:1.35}
+output{position:absolute;left:50px;right:6px;bottom:34px;font-size:12px;font-variant-numeric:tabular-nums;pointer-events:none;opacity:0;transition:opacity .16s}
+output.on{opacity:1}
+output b{position:absolute;bottom:0;left:var(--p);translate:-50%;padding:0 4px;background:var(--bg);font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition-property:opacity,color!important}button:active{scale:1;opacity:.6}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<main id="view"><div id="load"></div><div id="msg" role="alert" hidden></div>
+<div id="aid"><div id="modes"><button type="button" id="bones" title="ボーン" aria-label="ボーン" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.6" cy="12.4" r="1.9"/><circle cx="12.9" cy="3.1" r="1.4"/><path d="M4 10.5L7.4 5.6 11.7 3.9M5.5 12L10.4 8.6 12.1 4.3M7.4 5.6l3 3"/></svg></button><div id="shade" role="group" aria-label="描画"><i></i></div></div><svg id="giz" viewBox="-42 -42 84 84" role="group" aria-label="角度"></svg></div>
+<div id="list" role="group" aria-label="モデル"></div></main>
+<footer hidden>
+<select id="clip" aria-label="動き"></select>
+<div class="scrub"><button id="play" type="button" aria-label="停止" aria-pressed="true"><svg class="go" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg><svg class="stop" viewBox="0 0 24 24"><path d="M8.5 6.5v11M15.5 6.5v11" stroke-width="3"/></svg></button><input id="time" type="range" min="0" max="1000" value="0" aria-label="コマ"><output id="fr"><b></b></output></div>
+<button id="pace" type="button" aria-pressed="false" hidden>動画の速さ</button>
+</footer>
+<script type="module">
+// Nothing about any particular model is written here. models.json (made by make.py) lists them:
+// {"fps":24,"models":[{"name":"...","file":"a.glb","bytes":123,"full":"a_full.glb","fullBytes":456}]}
+// {"name":"参考動画","sheet":"walk.webp",...} is a reference video standing in the line-up, one loop as a sheet of frames so it can be scrubbed in step with the models.
+// `full` is optional: the undecimated mesh, fetched the first time the wireframe is shown so its lines and face count are the real ones.
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const $=i=>document.getElementById(i), view=$('view'), calm=matchMedia('(prefers-reduced-motion:reduce)'), rad=Math.PI/180;
+const st={clip:null,play:true,shade:'color',bones:false,pace:false}; let models=[], fps=24;
+
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true}); r.setPixelRatio(Math.min(devicePixelRatio,2));
+r.shadowMap.enabled=true; r.shadowMap.type=THREE.PCFSoftShadowMap; r.toneMapping=THREE.NoToneMapping; const el=r.domElement; view.prepend(el);
+const scene=new THREE.Scene(), stage=new THREE.Group(), cam=new THREE.PerspectiveCamera(26,1,.02,80), F=Math.tan(cam.fov*rad/2); scene.add(stage); // stage is scaled so the tallest model is TALL high, whatever unit the files use
+const TALL=1.7;
+scene.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture; scene.environmentIntensity=.62;
+const sun=new THREE.DirectionalLight(0xffffff,1.15); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.radius=6; sun.shadow.normalBias=.012; scene.add(sun,sun.target);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.ShadowMaterial({opacity:.16})); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+const clay=new THREE.MeshStandardMaterial({color:0xb9b6b0,roughness:.85,side:THREE.DoubleSide});
+const skin=new THREE.MeshStandardMaterial({color:0xf2f1ef,roughness:.9,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}); // under the wireframe: hides the lines on the far side
+const wireMat=()=>new THREE.MeshBasicMaterial({color:0x101010,wireframe:true,transparent:true,depthWrite:false});
+// Lines closer together than a pixel would fill in solid black, so their strength follows the average edge length on screen.
+const ink=m=>Math.min(.6,Math.max(.05,Math.sqrt(2.3*m.area/m.tris)*stage.scale.x*m.unit*view.clientHeight/(2*F*cur.d)/12));
+
+/* models */
+const ld=new GLTFLoader(), need={}, got={};
+function bar(){let a=0,b=0;for(const k in need){a+=got[k];b+=need[k]}$('load').style.opacity=a<b?1:0;$('load').style.transform=`scaleX(${b?a/b:0})`}
+const tidy=n=>n.split('|').pop();
+// Bones: one octahedron from each joint to the next, drawn over the model, as in Blender. glTF keeps no tail for the last joint of a chain, so that one is a short stub.
+const rig=new THREE.MeshBasicMaterial({color:0x3c5f8f,transparent:true,opacity:.5,depthTest:false,depthWrite:false}), edge=new THREE.LineBasicMaterial({color:0x1f3350,transparent:true,opacity:.8,depthTest:false});
+const octa=new THREE.OctahedronGeometry(1).translate(0,1,0).scale(1,.5,1); {const p=octa.attributes.position;for(let i=0;i<p.count;i++)if(Math.abs(p.getY(i)-.5)<.01)p.setY(i,.12)} const octaEdge=new THREE.EdgesGeometry(octa);
+function skeleton(m,scene){const js=new Set(); scene.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.bones.forEach(b=>js.add(b))}); m.bones=[]; m.rig=new THREE.Group(); m.rig.matrixAutoUpdate=false; m.rig.visible=false;
+ for(const b of js){const kids=b.children.filter(c=>js.has(c)); for(const k of kids.length?kids:[null]){const g=new THREE.Mesh(octa,rig);g.add(new THREE.LineSegments(octaEdge,edge));g.renderOrder=9;g.children[0].renderOrder=10;g.matrixAutoUpdate=false;g.userData.rig=true;g.frustumCulled=g.children[0].frustumCulled=false;m.rig.add(g);m.bones.push([b,k,g])}}
+ scene.updateMatrixWorld(true); m.stub=m.bones.length?(m.box.max.y-m.box.min.y)*.04:0; rigs.add(m.rig)}
+const rigs=new THREE.Group(); scene.add(rigs); const A=new THREE.Vector3(),B=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0),D=new THREE.Vector3(),Q=new THREE.Quaternion(),Z=new THREE.Vector3();
+function pose(m){m.rig.visible=st.bones&&m.on; if(!m.rig.visible)return; m.root.updateMatrixWorld(true); const u=stage.scale.x*m.unit; for(const [b,k,g] of m.bones){A.setFromMatrixPosition(b.matrixWorld);
+  if(k)B.setFromMatrixPosition(k.matrixWorld);else{const p=b.parent;D.setFromMatrixPosition(p.matrixWorld);B.copy(A).sub(D);if(B.lengthSq()<1e-9)B.set(0,1,0);B.normalize().multiplyScalar(m.stub*u).add(A)}
+  D.copy(B).sub(A);const l=D.length();if(l<1e-5){g.visible=false;continue}g.visible=true;Q.setFromUnitVectors(Y,D.normalize());const w=Math.min(l*.12,m.stub*u*.45);g.matrix.compose(A,Q,Z.set(w,l,w));g.matrixWorldNeedsUpdate=true}}
+async function load(m,file,size){need[file]=size||1e6;got[file]=0;bar();
+ const res=await fetch(file); if(!res.ok)throw new Error(file+' '+res.status);
+ const rd=res.body.getReader(), parts=[]; for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got[file]=Math.min(need[file]*.98,got[file]+value.length);bar()}
+ const g=await ld.parseAsync(await new Blob(parts).arrayBuffer(),''), wire=wireMat(), solid=[]; let tris=0;
+ g.scene.updateMatrixWorld(true); g.scene.traverse(o=>{if(o.isMesh)solid.push(o)});
+ if(!m.box){m.box=new THREE.Box3().setFromObject(g.scene,true);m.area=solid.reduce((s,o)=>s+areaOf(o),0)}
+ for(const o of solid){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.userData.m=o.material;tris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;
+  const w=o.isSkinnedMesh?new THREE.SkinnedMesh(o.geometry,wire):new THREE.Mesh(o.geometry,wire); w.frustumCulled=false; w.userData.wire=true;
+  if(o.isSkinnedMesh){w.position.copy(o.position);w.quaternion.copy(o.quaternion);w.scale.copy(o.scale);o.parent.add(w);w.bind(o.skeleton,o.bindMatrix)}else o.add(w); o.userData.lines=w} // rigid parts: the lines ride on the part, so they follow when it moves
+ // one row per named object; glTF splits an object with several materials into sibling meshes under one node
+ m.meshes=new Map(); const label=o=>o.userData.name||o.name; for(const o of solid){const n=o.parent.isGroup&&o.parent!==g.scene&&o.parent.children.every(c=>c.isMesh)&&label(o.parent)||label(o); if(!m.meshes.has(n))m.meshes.set(n,[]);m.meshes.get(n).push(o)} m.hid??=new Set();
+ if(!m.root){m.root=new THREE.Group();stage.add(m.root)} m.root.clear(); m.root.add(g.scene); if(m.rig)rigs.remove(m.rig); skeleton(m,g.scene);
+ const c=m.box.getCenter(new THREE.Vector3()), h=m.box.max.y-m.box.min.y; g.scene.position.x-=c.x; g.scene.position.z-=c.z; if(Math.abs(m.box.min.y)>h*.05)g.scene.position.y-=m.box.min.y; // turn on its own middle; stand it on the floor if it was built around its centre
+ Object.assign(m,{wire,tris,mix:new THREE.AnimationMixer(g.scene),cur:null,prev:null,clips:Object.fromEntries(g.animations.map(a=>[tidy(a.name).toLowerCase(),a]))}); m.names??=g.animations.map(a=>tidy(a.name));
+ mats(); got[file]=need[file]; bar()}
+function areaOf(o){const p=o.geometry.attributes.position,i=o.geometry.index,n=(i?i.count:p.count),v=[0,1,2].map(()=>new THREE.Vector3()),t=new THREE.Triangle(...v);let s=0;
+ for(let k=0;k<n;k+=3){v.forEach((x,j)=>x.fromBufferAttribute(p,i?i.getX(k+j):k+j).applyMatrix4(o.matrixWorld));s+=t.getArea()}return s}
+async function loadRef(m){need[m.sheet]=m.bytes;got[m.sheet]=0;bar(); const x=m.tex=await new THREE.TextureLoader().loadAsync(m.sheet); x.colorSpace=THREE.SRGBColorSpace; x.anisotropy=4; const {w,h,pad,cols,n}=m, W=x.image.width, H=x.image.height; x.repeat.set(w/W,h/H);
+ m.show=i=>x.offset.set((i%cols*(w+pad*2)+pad)/W,1-(Math.floor(i/cols)*(h+pad*2)+pad+h)/H); m.show(0);
+ const g=new THREE.Mesh(new THREE.PlaneGeometry(w,h).translate(0,h/2-(h-m.foot),0),new THREE.MeshBasicMaterial({map:x,transparent:true,depthWrite:false})), k=m.foot-m.head; g.geometry.scale(1/k,1/k,1); m.root=new THREE.Group(); m.root.add(g); stage.add(m.root); // the figure is 1 high, feet on the floor
+ Object.assign(m,{aspect:w/k,plane:g,meshes:new Map(),names:[],bones:[]}); got[m.sheet]=need[m.sheet]; bar()}
+const refOf=()=>models.find(m=>m.sheet&&m.on), lead=()=>models.find(m=>!m.sheet&&m.clips?.[st.clip])||models.find(m=>!m.sheet);
+let fullAsked=false;
+function wantFull(){if(fullAsked)return;fullAsked=true;Promise.all(models.filter(m=>m.full).map(async m=>{await load(m,m.full,m.fullBytes);m.whole=true;setClip();paint()})).catch(fail)}
+function fail(e){$('msg').hidden=false;$('msg').textContent='モデルを読み込めませんでした（'+e.message+'）';$('load').style.opacity=0}
+function mats(){const s=st.shade;for(const m of models)for(const [n,os] of m.meshes||[])for(const o of os){const on=!m.hid.has(n);o.layers.set(on?0:1);o.userData.lines.visible=on&&s==='wire';o.material=s==='wire'?skin:s==='clay'?clay:o.userData.m}}
+function arrange(){for(const m of models)if(m.sheet&&m.plane){const b=(models.find(o=>!o.sheet&&o.name===m.of)||lead())?.box,h=b?b.max.y-b.min.y:1; m.plane.scale.setScalar(h); m.box=new THREE.Box3(new THREE.Vector3(-m.aspect*h/2,0,0),new THREE.Vector3(m.aspect*h/2,h,0))} // as tall as the model it is compared with
+ if(!models.length||models.some(m=>!m.box))return; const hs=models.map(m=>m.box.max.y-m.box.min.y), top=Math.max(...hs), mixed=top/Math.min(...hs)>10; stage.scale.setScalar(TALL/top); // sizes stay true to each other, unless the files plainly use different units
+ models.forEach((m,i)=>{m.unit=mixed?top/hs[i]:1; const b=m.box.getSize(new THREE.Vector3()).multiplyScalar(m.unit); m.w=Math.max(b.x,b.z*.8); m.h=b.y; m.root.visible=m.on; m.root.scale.setScalar(m.unit)});
+ let x=0; const on=models.filter(m=>m.on); on.forEach((m,i)=>{if(i)x+=top*.07; m.x=x+m.w/2; x+=m.w}); for(const m of on){m.x-=x/2;m.root.position.x=m.x} // only what is shown takes up room
+ const half=Math.max(2,x*stage.scale.x/2+.8); sun.position.set(-2.4,4,3.4).multiplyScalar(half/2); Object.assign(sun.shadow.camera,{left:-half,right:half,top:half*1.2,bottom:-half*.6,far:half*6}); sun.shadow.camera.updateProjectionMatrix()}
+
+/* motion */
+let t=0,dur=1,fade=1;
+const clipOf=m=>m.clips?.[st.clip];
+function setClip(){for(const m of models){if(!m.mix)continue;const k=clipOf(m),n=k?m.mix.clipAction(k):null;if(n===m.cur)continue;m.prev?.stop();m.prev=m.cur;m.cur=n;n?.reset().play()} dur=Math.max(0,...models.map(m=>m.on&&clipOf(m)?.duration||0))||1; $('pace').hidden=!refOf()}
+
+/* camera: models turn on the spot (yaw), the camera tilts, slides and zooms, so models never cover each other */
+const cur={yaw:20,pitch:4,d:9,x:0,y:.8,z:0}, to={...cur}; let vy=0,vp=0;
+const up=()=>[Math.cos(cur.pitch*rad),-Math.sin(cur.pitch*rad)];
+function frame(jump){const a=models.filter(m=>m.on); if(!a[0]?.w)return; const s=stage.scale.x, W=view.clientWidth, H=view.clientHeight, flat=Math.abs(Math.sin(to.pitch*rad))>.7;
+ const l=Math.min(...a.map(m=>m.x-m.w/2))*s, q=Math.max(...a.map(m=>m.x+m.w/2))*s, h=(flat?Math.max(...a.map(m=>m.w)):Math.max(...a.map(m=>m.h)))*s, B=26, open=$('list').offsetHeight>H*.36&&W>600, L=open?$('list').offsetWidth+8:0, fit=T=>Math.max(h/(H-T-B),(q-l)/(W-L-40)); // px kept clear: T above, B below, L beside an opened list
+ let T=30, need=fit(T); const side=(q-l)/2/need, room=e=>e.offsetHeight&&(e===$('list')?!open&&W/2+side>W-e.offsetWidth-14:(W+L)/2+side>W-e.offsetWidth-14)&&(H+T-B)/2-h/2/need<e.offsetHeight+8?Math.min(H*.36,e.offsetHeight+10):0; // the corners would cover a head
+ const t2=Math.max(T,room($('aid')),room($('list'))); if(t2>T){T=t2;need=fit(T)}
+ const y=h/2-(B-T)/2*need; to.d=need*H/2/F+Math.max(...a.map(m=>m.w))*s*.4; to.x=(l+q)/2-L/2*need; to.y=flat?h/2:y; to.z=0; if(jump)Object.assign(cur,{d:to.d,x:to.x,y:to.y,z:to.z})}
+function face(yaw,pitch){vy=vp=0;to.yaw=cur.yaw+((yaw-cur.yaw)%360+540)%360-180;to.pitch=pitch;frame(calm.matches)}
+function slide(dx,dy){const k=2*F*cur.d/view.clientHeight,[c,s]=up();for(const o of [cur,to]){o.x-=dx*k;o.y+=dy*k*c;o.z+=dy*k*s}}
+function zoom(f,x,y,now){const b=el.getBoundingClientRect(), d=Math.min(40,Math.max(.25,to.d*f)), k=2*F*(to.d-d)/b.height, px=(x-b.left-b.width/2)*k, py=(b.top+b.height/2-y)*k, [c,s]=up(); to.x+=px;to.y+=py*c;to.z+=py*s;to.d=d; if(now)Object.assign(cur,{x:to.x,y:to.y,z:to.z,d})}
+const lim=(v,m)=>Math.max(-m,Math.min(m,v)), pt=new Map(); let moved=0, stamp=0;
+const turn=(dx,dy)=>{for(const o of [cur,to]){o.yaw+=dx*.45;o.pitch=Math.max(-90,Math.min(90,o.pitch+dy*.4))}to.yaw=cur.yaw;to.pitch=cur.pitch};
+for(const e of [el,$('giz')]){
+ e.addEventListener('pointerdown',v=>{pt.set(v.pointerId,[v.clientX,v.clientY]);moved=0;vy=vp=0;to.yaw=cur.yaw;to.pitch=cur.pitch;if(e===el)e.setPointerCapture(v.pointerId)});
+ e.addEventListener('pointermove',v=>{const p=pt.get(v.pointerId);if(!p)return;const dx=v.clientX-p[0],dy=v.clientY-p[1];moved+=Math.abs(dx)+Math.abs(dy);
+  if(e!==el&&moved>4&&!e.hasPointerCapture(v.pointerId))e.setPointerCapture(v.pointerId);
+  if(pt.size===2){const o=[...pt].find(([i])=>i!==v.pointerId)[1], a=Math.hypot(p[0]-o[0],p[1]-o[1]), b=Math.hypot(v.clientX-o[0],v.clientY-o[1]); if(a&&b)zoom(a/b,(v.clientX+o[0])/2,(v.clientY+o[1])/2,true); slide(dx/2,dy/2)}
+  else if(e===el&&(v.shiftKey||v.buttons&2))slide(dx,dy);
+  else{turn(dx,dy);const n=performance.now(),g=Math.max(8,n-stamp);stamp=n;vy=lim(dx/g*180,200);vp=lim(dy/g*90,50)}
+  pt.set(v.pointerId,[v.clientX,v.clientY])});
+ for(const n of['pointerup','pointercancel'])e.addEventListener(n,v=>{pt.delete(v.pointerId);if(performance.now()-stamp>60||calm.matches)vy=vp=0})}
+el.addEventListener('contextmenu',e=>e.preventDefault());
+el.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(Math.max(-60,Math.min(60,e.deltaY*(e.deltaMode?30:1)))*(e.ctrlKey?.01:.004)),e.clientX,e.clientY)},{passive:false});
+
+/* angle gizmo, in Blender's axes: Z up, a character faces -Y */
+const NS='http://www.w3.org/2000/svg', axes=[['X',[1,0,0],'#b8676b','右',-90,0],['-X',[-1,0,0],'#b8676b','左',90,0],['Y',[0,0,-1],'#7d9a58','後ろ',180,0],['-Y',[0,0,1],'#7d9a58','正面',0,0],['Z',[0,1,0],'#6484ae','上',0,90],['-Z',[0,-1,0],'#6484ae','下',0,-90]];
+for(const a of axes){const [n,,c,label,yw,pc]=a, g=document.createElementNS(NS,'g'), plus=n.length===1; g.innerHTML=(plus?`<line x1="0" y1="0" stroke="${c}" stroke-width="1.5"/>`:'')+`<circle r="8" fill="${plus?c:'#f4f4f3'}" ${plus?'':`stroke="${c}" stroke-width="1.2"`}/>${plus?`<text>${n}</text>`:''}<title>${label}</title>`;
+ g.id='axis-'+(plus?'':'neg-')+n.at(-1).toLowerCase(); g.setAttribute('role','button');g.setAttribute('tabindex','0');g.setAttribute('aria-label',label); const go=()=>face(yw,pc);
+ g.addEventListener('click',e=>{if(!e.detail||moved<5)go()}); g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}); a.g=g; $('giz').append(g)}
+let order='';
+function gizmo(){const y=cur.yaw*rad,p=cur.pitch*rad; for(const a of axes){const [x0,y0,z0]=a[1], x=x0*Math.cos(y)+z0*Math.sin(y), z=-x0*Math.sin(y)+z0*Math.cos(y), sx=x*30, sy=-(y0*Math.cos(p)-z*Math.sin(p))*30; a.z=y0*Math.sin(p)+z*Math.cos(p);
+  a.g.querySelectorAll('circle,text').forEach(e=>e.setAttribute('transform',`translate(${sx.toFixed(2)} ${sy.toFixed(2)})`)); const l=a.g.querySelector('line'); if(l){l.setAttribute('x2',sx.toFixed(2));l.setAttribute('y2',sy.toFixed(2))} a.g.style.opacity=.7+.3*a.z}
+ const s=[...axes].sort((a,b)=>a.z-b.z), k=s.map(a=>a[0]).join(); if(k!==order&&!pt.size){const f=document.activeElement;order=k;$('giz').append(...s.map(a=>a.g));if($('giz').contains(f))f.focus()}}
+
+/* controls */
+const ball='<circle cx="8" cy="8" r="6.3"/>', shades={wire:['ワイヤーフレーム',ball+'<ellipse cx="8" cy="8" rx="2.7" ry="6.3"/><path d="M1.7 8h12.6"/>'],clay:['形','<circle cx="8" cy="8" r="6.3" fill="currentColor"/>'],color:['色',ball+'<path d="M8 1.7A6.3 6.3 0 0 1 14.3 8H8zM8 14.3A6.3 6.3 0 0 1 1.7 8H8z" fill="currentColor" stroke="none"/>']};
+for(const [k,[n,p]] of Object.entries(shades)){const b=document.createElement('button');Object.assign(b,{type:'button',id:'shade-'+k,title:n,innerHTML:`<svg viewBox="0 0 16 16" aria-hidden="true">${p}</svg>`});b.setAttribute('aria-label',n);
+ b.onclick=()=>{if(st.shade===k)return;st.shade=k;mats();el.animate([{opacity:.1},{opacity:1}],{duration:220,easing:'ease-out'});if(k==='wire')wantFull();paint()};$('shade').append(b)}
+const eye='<svg viewBox="0 0 16 16" aria-hidden="true"><g class="lid on"><path d="M1.5 8S4 3.7 8 3.7 14.5 8 14.5 8 12 12.3 8 12.3 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="1.7" fill="currentColor"/></g><path class="lid off" d="M1.5 7.5S4 10.8 8 10.8s6.5-3.3 6.5-3.3M4.2 10l-1 1.7M8 10.8v2M11.8 10l1 1.7"/></svg>';
+const fold='<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.500 2l3 3-3 3"/></svg>'.replace('00 ',' ');
+function row(name,cls,on,toggle){const d=document.createElement('div'),b=document.createElement('button'),s=document.createElement('span'),n=document.createElement('small'); d.className=cls;b.type='button';b.className='row';b.title=name;s.textContent=name;b.append(s,n);b.insertAdjacentHTML('beforeend',eye);b.setAttribute('aria-pressed',on);b.onclick=toggle;d.append(b);$('list').append(d);return {d,b,n}}
+function build(){models.forEach((m,i)=>{const h=row(m.name,'',true,()=>{m.on=!m.on;if(m.sheet){m.want=m.on;t=0;if(m.on)face(m.yaw,0)}arrange();frame(true);setClip();paint()}); m.tag=h.b;m.row=h.d;m.tag.id='model-'+i;m.num=h.n; m.rows=[]; const names=[...m.meshes.keys()], f=document.createElement(names.length>1?'button':'i');
+  if(names.length>1){Object.assign(f,{type:'button',className:'fold',id:'fold-'+i,innerHTML:fold});f.setAttribute('aria-label',m.name+'の部品');f.setAttribute('aria-expanded',false);f.onclick=()=>{m.open=!m.open;f.setAttribute('aria-expanded',m.open);m.rows.forEach(p=>p.d.hidden=!m.open);frame(calm.matches)}}else f.className='gap';
+  h.d.prepend(f); if(names.length>1)for(const n of names){const p=row(tidy(n).replaceAll('_',' '),'part',true,()=>{m.hid.has(n)?m.hid.delete(n):m.hid.add(n);mats();paint()});p.key=n;p.d.hidden=true;m.rows.push(p)}});
+ const names=[];for(const m of models)for(const n of m.names)if(!names.some(x=>x.toLowerCase()===n.toLowerCase()))names.push(n);
+ for(const n of names)$('clip').add(new Option(n,n.toLowerCase())); st.clip=names[0]?.toLowerCase()??null; document.querySelector('footer').hidden=!names.length; $('bones').hidden=!models.some(m=>m.bones.length)}
+function refs(){for(const m of models)if(m.sheet){const y=m.clip===st.clip;m.on=y&&m.want;m.row.hidden=!y}} // a reference belongs to one motion
+$('clip').onchange=e=>{st.clip=e.target.value;t=0;fade=0;const a=refOf();refs();if(a!==refOf()){arrange();frame(true)}setClip();paint()};
+$('pace').onclick=()=>{st.pace=!st.pace;paint()};
+$('bones').onclick=()=>{st.bones=!st.bones;paint()};
+function paint(){[...$('shade').querySelectorAll('button')].forEach((b,i)=>{const on=b.id==='shade-'+st.shade;b.setAttribute('aria-pressed',on);b.style.color=on?'var(--ink)':'';if(on)$('shade').style.setProperty('--i',i)});
+ $('bones').setAttribute('aria-pressed',st.bones); $('pace').setAttribute('aria-pressed',st.pace); $('play').setAttribute('aria-pressed',st.play);$('play').setAttribute('aria-label',st.play?'停止':'再生');
+ for(const m of models){if(!m.tag)continue;m.tag.setAttribute('aria-pressed',m.on);const real=!m.sheet&&st.shade==='wire'&&(m.whole||!m.full),cnt=o=>(o.geometry.index?.count??o.geometry.attributes.position.count)/3;m.num.textContent=real?m.tris.toLocaleString('ja'):'';
+  for(const p of m.rows){p.b.setAttribute('aria-pressed',!m.hid.has(p.key));p.b.classList.toggle('mute',!m.on);p.n.textContent=real&&m.meshes.get(p.key)?m.meshes.get(p.key).reduce((a,o)=>a+cnt(o),0).toLocaleString('ja'):''}}}
+$('play').onclick=()=>{st.play=!st.play;paint()};
+let hide; $('time').oninput=e=>{st.play=false;t=Math.min(e.target.value/1000*dur,dur-1e-4);$('fr').className='on';clearTimeout(hide);hide=setTimeout(()=>$('fr').className='',900);paint()};
+
+/* loop */
+let last=performance.now(); 
+function tick(now){const dt=Math.min(.1,(now-last)/1000);last=now; const k=calm.matches?1:1-Math.exp(-dt*12);
+ const ref=refOf(); if(st.play)t+=ref&&st.pace?dt*dur/ref.secs:dt; const tt=t%dur; fade=calm.matches?1:Math.min(1,fade+dt/.25);
+ if(!pt.size&&(vy||vp)){turn(vy*dt/.45,vp*dt/.4);const f=Math.exp(-dt*7);vy*=f;vp*=f;if(Math.hypot(vy,vp)<2)vy=vp=0}
+ for(const n in cur)cur[n]+=(to[n]-cur[n])*k;
+ const [c,s]=up(); cam.position.set(cur.x,cur.y-s*cur.d,cur.z+c*cur.d); cam.up.set(0,c,s); cam.lookAt(cur.x,cur.y,cur.z); cam.updateMatrixWorld();
+ for(const m of models){if(!m.on||!m.root){if(m.rig)m.rig.visible=false;continue} 
+  if(m.sheet){m.root.rotation.x=-cur.pitch*rad;m.show(Math.min(m.n-1,Math.floor(tt/dur*m.n)));continue} // always faces the viewer
+  m.root.rotation.y=cur.yaw*rad;m.wire.opacity=ink(m);
+  if(m.cur){const L=m.cur.getClip().duration;m.cur.time=ref?tt/dur*L:(st.play?t:tt)%L;m.cur.setEffectiveWeight(m.prev?fade:1)} if(m.prev){m.prev.setEffectiveWeight(1-fade);if(fade>=1){m.prev.stop();m.prev=null}} m.mix?.update(0); pose(m)}
+ if(st.play)$('time').value=tt/dur*1000; $('fr').style.setProperty('--p',tt/dur*100+'%'); $('fr').firstChild.textContent=Math.floor(tt*fps+1e-3)+1;
+ gizmo(); r.render(scene,cam)}
+new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();frame(true);paint()}).observe(view);
+try{const cfg=await(await fetch('models.json')).json(); fps=cfg.fps||24; models=cfg.models.map(m=>({...m,on:!m.sheet,want:!m.off,unit:1}));
+ await Promise.all(models.map(m=>m.sheet?loadRef(m):load(m,m.file,m.bytes))); build(); refs(); if(refOf()){cur.yaw=to.yaw=refOf().yaw;cur.pitch=to.pitch=0} arrange(); setClip(); frame(true); paint(); last=performance.now(); r.setAnimationLoop(tick); window.__v={st,models,cur,to}}catch(e){fail(e)}
+</script></body></html>
