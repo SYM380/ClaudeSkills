@@ -19,7 +19,7 @@ Claude で使うスキルとサブエージェントを自分用に雑多にま�
 
 | プラグイン | 中身 | 呼び出し名 |
 |---|---|---|
-| `sym-ui` | ui-subtraction, design-system-from-site, tuning-panel | `/sym-ui:ui-subtraction` など |
+| `sym-ui` | ui-subtraction, design-system-from-site, tuning-panel, code-explainer | `/sym-ui:ui-subtraction` など |
 | `sym-image` | gpt-image, gemini-image, seedream-image | `/sym-image:gpt-image` など |
 | `sym-agent` | codex, gemini（サブエージェント） | `@sym-agent:codex` など |
 | `sym-3d` | 3d-reference, 3d-model, 3d-motion, 3d-viewer | `/sym-3d:3d-reference` など |
@@ -39,6 +39,7 @@ AI にUIを作らせるときの、デザインのためのスキルです。
 | [ui-subtraction](plugins/sym-ui/skills/ui-subtraction/SKILL.md) | 何を見せて何を削るか。補足を足す前に「削れないか・後回しにできないか・形や操作への反応で伝えられないか」を順に検討する。操作への応答は削らず、因果が分かり触って気持ちいい動きで応える | すべてのプロジェクト共通 |
 | [design-system-from-site](plugins/sym-ui/skills/design-system-from-site/SKILL.md) | 参考サイトやコードから見た目と動きの決まりを取り出してデザインシステムにまとめ、部品をトレースし、元にない部分を同じ考え方で補う | プロジェクトごと |
 | [tuning-panel](plugins/sym-ui/skills/tuning-panel/SKILL.md) | 「調整メニューを作って」と頼まれたときに、開発中のアプリへ、見た目や動きの値をその場で動かしてプレビューできる調整メニューを入れる。変えた値は差分か全部をコピーしてエージェントに渡す。プラットフォームを問わない決まりだけを定め、実装はプロジェクトごとに作る | 開発中だけ |
+| [code-explainer](plugins/sym-ui/skills/code-explainer/SKILL.md) | 作品やコードの仕組みを、処理の順に、動く図と短い文で解説するページを作る。図は作品と同じコードで動かし、載せる数値は今のコードで確かめる | 仕組みの解説を頼まれたとき |
 
 見た目（書体・色・形・動きの値）はプロジェクトごとのデザインシステムで決め、`ui-subtraction` はその範囲の中で情報の絞り方だけを決めます。
 
