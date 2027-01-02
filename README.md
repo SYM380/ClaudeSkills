@@ -74,7 +74,7 @@ Mac・Windows とも Bash ツール（Windows では Git Bash）で CLI を動�
 |---|---|
 | [3d-reference](plugins/sym-3d/skills/3d-reference/SKILL.md) | 用途・ポリゴン数・動きを決め、寸法のそろった三面図を作る |
 | [3d-model](plugins/sym-3d/skills/3d-model/SKILL.md) | Tripo で形の元を作り、部品ごとに四角形の面を張り直す。硬い製品は寸法から組む |
-| [3d-motion](plugins/sym-3d/skills/3d-motion/SKILL.md) | 骨を入れ、生成した動画を参考に歩き・走り・開閉などを付け、全コマでめり込みを検査する |
+| [3d-motion](plugins/sym-3d/skills/3d-motion/SKILL.md) | 骨を入れ、関節を曲げて崩れないかを検査してから、生成した動画を参考に歩き・走り・開閉などを付け、全コマでめり込みとねじれを検査する。腕を上げた形は体の寸法から整え、言葉で決まらない見た目は、目標の絵を選んでもらって合わせる |
 | [3d-viewer](plugins/sym-3d/skills/3d-viewer/SKILL.md) | ブラウザで回して確認できるビューアを作る。ワイヤーフレーム、ボーン、部品の表示、参考動画との並列再生 |
 
 ### sym-image・sym-agent に必要なもの

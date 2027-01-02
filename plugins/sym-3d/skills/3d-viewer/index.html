@@ -127,7 +127,7 @@ async function load(m,file,size){need[file]=size||1e6;got[file]=0;bar();
  g.scene.updateMatrixWorld(true); g.scene.traverse(o=>{if(o.isMesh)solid.push(o)});
  if(!m.box){m.box=new THREE.Box3().setFromObject(g.scene,true);m.area=solid.reduce((s,o)=>s+areaOf(o),0)}
  for(const o of solid){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.userData.m=o.material;tris+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;
-  const w=o.isSkinnedMesh?new THREE.SkinnedMesh(o.geometry,wire):new THREE.Mesh(o.geometry,wire); w.frustumCulled=false; w.userData.wire=true;
+  const w=o.isSkinnedMesh?new THREE.SkinnedMesh(o.geometry,wire):new THREE.Mesh(o.geometry,wire); if(o.morphTargetInfluences)w.morphTargetInfluences=o.morphTargetInfluences; w.frustumCulled=false; w.userData.wire=true;
   if(o.isSkinnedMesh){w.position.copy(o.position);w.quaternion.copy(o.quaternion);w.scale.copy(o.scale);o.parent.add(w);w.bind(o.skeleton,o.bindMatrix)}else o.add(w); o.userData.lines=w} // rigid parts: the lines ride on the part, so they follow when it moves
  // one row per named object; glTF splits an object with several materials into sibling meshes under one node
  m.meshes=new Map(); const label=o=>o.userData.name||o.name; for(const o of solid){const n=o.parent.isGroup&&o.parent!==g.scene&&o.parent.children.every(c=>c.isMesh)&&label(o.parent)||label(o); if(!m.meshes.has(n))m.meshes.set(n,[]);m.meshes.get(n).push(o)} m.hid??=new Set();

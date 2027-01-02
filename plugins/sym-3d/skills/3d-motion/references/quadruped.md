@@ -42,6 +42,9 @@ bash scripts/quad/quad.sh <造形.blend> <設定.json> <一時フォルダ C:/�
 | 胴を表で動かす | `curves`：1 周を等分した列。`body_z chest_up hips_up head_up tail_back ear_out ear_back`（任意で `body_fwd`）。このとき `tail` は `side lag share`（骨ごとの割合） |
 | `shift` | くり返しの始まりをずらす |
 
+## 可動域の検査
+`quad.sh` には入っていない。骨入れのあと、`scripts/range_check.py` を `rig.blend` に使う（使い方は `SKILL.md`）。四つ足では、関節の自動の置き直しと補助の骨はまだなく、出た不合格は設定で直す。`rigging.md` の数字と、腕を上げた形・ひねりの道具は人型用で、四つ足には使わない。先に体を見て分ける、関節を絵で打つ、合格してから動きを見る、という順番は同じ。
+
 ## ハマりどころ
 - 前足と後ろ足がいちばん近づく瞬間に、ぶつかる。踏み込みの深さと着地の時刻を見る
 - 生き物らしさが狙いなら、頭・首・尾の動きを足より遅らせる
